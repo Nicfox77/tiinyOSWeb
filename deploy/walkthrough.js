@@ -77,7 +77,7 @@
   ];
   const service = { state: 'active', policy: 'enabled' };
   const demo = {
-    '/healthz': { version: '0.1.0-alpha.1' },
+    '/healthz': { version: '0.1.0-alpha.2' },
     '/desktop/manage/zero-docker': { state: 'available', version: '0.9.1' },
     '/desktop/manage/host': { ready: true, image: true, rows },
     '/desktop/manage/mesh': {
@@ -123,6 +123,7 @@
       },
     },
     '/desktop/models': {
+      Simulation: true,
       BudgetUsed: 64,
       Budget: '64 / 100 used · 36 units free',
       Installed: [

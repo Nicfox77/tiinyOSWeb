@@ -321,12 +321,18 @@ window.createPocketManagement = ({
             plan.append(
               action('Back', back),
               element('h3', p.name),
-              text('Target · ' + +units.toFixed(3) + ' / 100 units'),
+              text('NPU capacity · ' + fresh.BudgetUsed + ' now → ' + +units.toFixed(3) + ' / 100 after switching'),
             );
+            const kept = target.filter((m) => m.Resident);
+            if (kept.length) plan.append(text('Keep loaded · ' + kept.map((m) => m.Name).join(', ')));
             for (const [op, m] of steps)
               plan.append(text(labels[op] + ' · ' + m.Name + ' · ' + m.ID));
             if (!steps.length) {
               plan.append(text('Profile already active.'));
+              return;
+            }
+            if (fresh.Simulation === true) {
+              plan.append(text('Offline example. These steps show how the profile would switch models. Nothing runs on your Pocket.'));
               return;
             }
             if (fresh.Blocked || document.querySelector('meta[name=pocket-observe]')) {
@@ -337,7 +343,7 @@ window.createPocketManagement = ({
             }
             const [op, m] = steps[0];
             if (!(m.Actions?.length ? m.Actions.includes(op) : m.Action === op)) {
-              plan.append(text('Next change unavailable. Check operations.'));
+              plan.append(text('Cannot ' + op + ' ' + m.Name + ' right now. Return to Manage models and open Operations to check for active work.'));
               return;
             }
             plan.append(
@@ -1625,7 +1631,7 @@ window.createPocketManagement = ({
     box.className = 'pc-wide';
     const data = await host(box);
     if (!data) return;
-    box.append(action('Refresh', environments), action('Tailscale', mesh));
+    box.append(action('Refresh', environments));
     if (!data.ready) {
       box.append(text('Incus is unavailable. Check the host setup.'));
       return;

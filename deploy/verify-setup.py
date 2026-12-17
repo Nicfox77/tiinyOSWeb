@@ -81,6 +81,9 @@ if test "$7" = -T; then cat >"$TEST_ROOT/payload"; fi
                 [exe, "install", *bad], env=env, capture_output=True
             ).returncode
         assert not log.exists()
+        subprocess.run([exe, "check", "172.16.122.81", args[1]], env=env, check=True)
+        assert "-p\n3588\ntiiny@172.16.122.81\n" in log.read_text()
+        log.unlink()
         subprocess.run([exe, "install", args[0] + ":3588", args[1]], env=env, check=True)
         assert log.read_text().count("-p\n3588\nowner@fixture\n") == 3
         log.unlink()

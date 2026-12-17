@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -64,5 +65,43 @@ func TestOwnerDestination(t *testing.T) {
 		if err != nil || h == "" || (good == "user@192.0.2.1:3588" && p != "3588") {
 			t.Fatal(good)
 		}
+	}
+}
+
+func TestPocketDefaults(t *testing.T) {
+	for input, want := range map[string]string{
+		"172.16.122.81":    "tiiny@172.16.122.81:3588",
+		"192.168.1.5:2200": "tiiny@192.168.1.5:2200",
+		"owner@host:42":    "owner@host:42",
+		"tiiny-pocket":     "tiiny-pocket",
+	} {
+		if got := pocketTarget(input); got != want {
+			t.Fatalf("%q: got %q want %q", input, got, want)
+		}
+	}
+	for addr, want := range map[string]bool{"172.16.122.82/30": true, "172.16.122.81/30": false, "172.16.122.82/24": false, "192.168.1.2/30": false} {
+		ip, network, err := net.ParseCIDR(addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		network.IP = ip
+		if usbLink(network) != want {
+			t.Fatal(addr)
+		}
+	}
+}
+
+func TestEnrollmentInputs(t *testing.T) {
+	for _, s := range []string{"-oProxyCommand=x", "localhost", "127.0.0.1", "::ffff:192.168.1.4", "user@172.16.122.81", "192.168.0.1:3588", "8.8.8.8"} {
+		if enrollmentIP(s) {
+			t.Fatalf("invalid enrollment address %q", s)
+		}
+	}
+	if !enrollmentIP(usbHost) {
+		t.Fatal("USB enrollment rejected")
+	}
+	h, p, err := destination(usbHost)
+	if err != nil || h != "tiiny@172.16.122.81" || p != "3588" {
+		t.Fatal(h, p, err)
 	}
 }

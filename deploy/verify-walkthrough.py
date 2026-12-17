@@ -49,6 +49,9 @@ with sync_playwright() as p:
                 click("Profiles")
                 dialog.get_by_role("button", name="Review plan").first.click()
                 dialog.get_by_text("Load · Coding model · sample/code").wait_for()
+                dialog.get_by_text("Offline example.", exact=False).wait_for()
+                dialog.get_by_text("Keep loaded · Transcriber").wait_for()
+                assert "Next change unavailable" not in dialog.inner_text()
             if index == 3:
                 click("Choose installation")
                 dialog.get_by_label("Install in environment").select_option("studio")
@@ -60,6 +63,7 @@ with sync_playwright() as p:
                 click("Cancel")
                 dialog.get_by_text("Connect to ZeroClaw").click()
             if index == 4:
+                assert dialog.get_by_role("button", name="Tailscale", exact=True).count() == 0
                 for name in ["Restore clean", "Delete snapshot before-upgrade"]:
                     dialog.get_by_text("Resource limits, snapshots and removal", exact=True).first.click()
                     click(name)

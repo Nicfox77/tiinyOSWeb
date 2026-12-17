@@ -16,8 +16,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     ssh = Path(tmp) / "ssh"
     ssh.write_text('#!/bin/sh\nif test "$7" = -T; then cat >/dev/null; fi\n')
     ssh.chmod(0o700)
+    home = Path(tmp)
+    (home / ".ssh").mkdir()
+    key = home / ".ssh/id_ed25519"
+    key.write_text("fixture only")
+    key.with_suffix(".pub").write_text("fixture public key")
+    vendor = home / "tiiny"
+    vendor.write_text('#!/bin/sh\necho "$*" >> "$HOME/enrollment"\n')
+    vendor.chmod(0o700)
     env = dict(
-        os.environ, TIINY_NO_BROWSER="1", PATH=tmp + os.pathsep + os.environ["PATH"]
+        os.environ, HOME=tmp, TIINY_NO_BROWSER="1", PATH=tmp + os.pathsep + os.environ["PATH"]
     )
     proc = subprocess.Popen(
         [sys.argv[1], "wizard"], stdout=subprocess.PIPE, text=True, env=env
@@ -54,6 +62,22 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
             tour.locator("nav button").first.wait_for()
             assert tour.locator("nav button").count() == 6
             tour.close()
+            assert page.locator("#action").input_value() == "install"
+            assert not page.locator("#path").is_visible()
+            page.locator("#first").click()
+            assert page.locator("#action").input_value() == "enroll"
+            page.locator("#host").fill("172.16.122.81")
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.locator("#submit").click()
+            page.get_by_text("SSH connection verified.", exact=False).wait_for()
+            assert (home / "enrollment").read_text().splitlines() == [
+                "connect 172.16.122.81", "login", "ssh enable", "ssh status"
+            ]
+            (home / "enrollment").unlink()
+            assert key.read_text() == "fixture only"
+            assert page.locator("#action").input_value() == "install"
+            page.locator("summary").click()
+            page.locator("#action").select_option("check")
             page.locator("#host").fill("owner@fixture")
             page.locator("#path").fill("/data/../test")
             page.locator("#submit").click()
@@ -62,10 +86,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
             for text in [
                 "Host checks passed",
                 "Installation complete",
-                "Session ended",
+
             ]:
                 page.locator("#submit").click()
                 page.get_by_text(text, exact=False).wait_for()
+            assert page.locator("#action").input_value() == "enable"
+            page.locator("#action").select_option("run")
+            page.locator("#submit").click()
+            page.get_by_text("Session ended.", exact=True).wait_for()
             page.locator("#action").select_option("manage")
             page.once("dialog", lambda dialog: dialog.accept())
             page.locator("#submit").click()
@@ -92,8 +120,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
             assert page.locator("#action").input_value() == "uninstall"
             page.once("dialog", lambda dialog: dialog.accept())
             page.locator("#submit").click()
-            page.get_by_text("Preview retired.", exact=False).wait_for()
-            assert page.locator("#action").input_value() == "check"
+            page.get_by_text("Console retired.", exact=False).wait_for()
+            assert page.locator("#action").input_value() == "install"
             assert not errors, errors
             page.close()
         b.close()

@@ -27,7 +27,7 @@ var target = regexp.MustCompile(`^([a-zA-Z0-9_][a-zA-Z0-9_.-]*@)?[a-zA-Z0-9][a-z
 var folder = regexp.MustCompile(`^/data(/[a-zA-Z0-9_][a-zA-Z0-9._-]*)+$`)
 
 func destination(value string) (string, string, error) {
-	host, port, explicit := strings.Cut(value, ":")
+	host, port, explicit := strings.Cut(pocketTarget(value), ":")
 	if !target.MatchString(host) {
 		return "", "", fmt.Errorf("use a trusted SSH alias or user@host")
 	}
@@ -95,7 +95,7 @@ func run(args []string) error {
 		return fmt.Errorf("missing or damaged setup payload")
 	}
 	if len(args) == 1 && args[0] == "verify" {
-		fmt.Println("Verified embedded preview", bundleID)
+		fmt.Println("Verified embedded console", bundleID)
 		return nil
 	}
 	if len(args) == 4 && (args[0] == "enable" || args[0] == "integrate") && accessMode(args[3]) && folder.MatchString(args[2]) {
@@ -105,10 +105,12 @@ func run(args []string) error {
 		return fmt.Errorf("expected a trusted SSH alias or user@host and a private directory under /data")
 	}
 	switch args[0] {
+	case "enroll":
+		return enroll(args[1])
 	case "check", "run", "manage", "enable", "integrate", "connect", "disable", "rollback", "uninstall":
 		return connect(args[0], args[1], args[2], helper, false)
 	case "install":
-		fmt.Println("Checking storage and the preview port on", args[1])
+		fmt.Println("Checking storage and the console port on", args[1])
 		if err := connect("check", args[1], args[2], helper, false); err != nil {
 			return err
 		}
@@ -120,7 +122,7 @@ func run(args []string) error {
 		return err
 	}
 	token := fmt.Sprintf("%x", nonce)
-	fmt.Println("Transferring verified preview over SSH to", args[1])
+	fmt.Println("Transferring TiinyOS Web over SSH to", args[1])
 	if err := connect(args[0], args[1], args[2], token, true); err != nil {
 		return err
 	}
@@ -137,8 +139,9 @@ func main() {
 		return
 	}
 	if args[0] == "--help" || args[0] == "-h" {
-		fmt.Println("TiinyOS Web · standalone preview · requires a trusted SSH host. Connect works before storage unlock")
-		fmt.Println("Usage: setup wizard | setup verify | setup check|install|run|manage|enable|integrate|connect|disable|rollback|uninstall USER@HOST[:PORT] /data/OWNER_DIRECTORY")
+		fmt.Println("TiinyOS Web · standalone console · requires a trusted SSH host. Connect works before storage unlock")
+		fmt.Println("Use a Pocket IP address for the default tiiny login on port 3588, or a trusted SSH alias.")
+		fmt.Println("Usage: setup wizard | setup verify | setup check|install|run|manage|enable|integrate|connect|disable|rollback|uninstall IP_OR_SSH_TARGET /data/OWNER_DIRECTORY")
 		fmt.Println("Append local, all, mesh or ssh to enable or integrate. Without a mode the CLI uses SSH only.")
 		fmt.Println("Install creates /data/tiinyos-web when selected. Existing directories must be owner-only (0700). Run is read-only. Manage enables writes and installs a gated restore timer using sudo. Both use localhost:18431.")
 		return

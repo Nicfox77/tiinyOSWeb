@@ -18,7 +18,7 @@ jobs:
       - run: go test -race ./...
       - run: python3 -B deploy/test_preview.py
       - run: python3 -B deploy/test_pocket_host.py
-      - run: deploy/build.sh --version 0.1.0-alpha.1
+      - run: deploy/build.sh --version 0.1.0-alpha.2
       - run: node --check web/static/js/desktop-manage.js && node --check web/static/js/desktop-services.js
   setup:
     strategy:

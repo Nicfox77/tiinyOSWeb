@@ -1,14 +1,43 @@
-# tiinyOSWeb · 0.1.0-alpha.1
+# TiinyOS Web · 0.1.0-alpha.2
 
-**TiinyOS Web is a self-hosted console that runs directly on the Tiiny AI Pocket.** Install it over SSH from Windows, macOS or Linux. Enable automatic startup and direct HTTPS, then turn off your computer. From a phone or another browser on your private network, you can unlock storage after a reboot, check device resources and manage models. No desktop TiinyOS installation is required.
+**A standalone AI workspace that goes where you go.** The console runs directly on your Tiiny AI Pocket. After setup, you can unlock storage, check resources and manage models from a browser on your phone, tablet or computer.
 
-[Download the installers and offline tour](https://github.com/Nicfox77/tiinyOSWeb/releases/tag/v0.1.0-alpha.1) · [Testing guide](TESTING.md) · [Security](SECURITY.md)
+[Download the installers and offline tour](https://github.com/Nicfox77/tiinyOSWeb/releases/tag/v0.1.0-alpha.2) · [Illustrated setup](docs/walkthrough.md) · [Testing guide](TESTING.md) · [Security](SECURITY.md)
 
-**Independent alpha for spare devices.** We tested installation, reboot, unlock, model restoration and removal on one modified Pocket running firmware 0.1.62. Stock devices, storage-password pairing and direct HTTPS through a full reboot still need physical verification. Pocket Labs has not endorsed this build. See [vendor notices](deploy/assets/NOTICE.md).
+![Model management and resource monitoring in a desktop browser at two widths, captured from a real Pocket](docs/cover.png)
 
-![Offline tour with simulated resources, models, agents, environments and host services](docs/tour.png)
+## From the desktop app to the browser
 
-The offline tour uses sample data. Some features need separately installed services on the Pocket.
+I wanted the web console to feel familiar to anyone who uses TiinyOS. I extracted the renderer from Pocket Labs’ TiinyOS 1.1.1 desktop app, including the page, JavaScript bundles, styles and artwork. The bundled edition reuses that interface, so the dashboard, navigation and model store keep the desktop layout.
+
+The desktop app uses Electron to connect its interface to the computer. I replaced that bridge with browser code and a Go server running on the Pocket. The server talks to the Pocket’s existing services. I added a setup wizard, a storage unlock gateway, private HTTPS, model profiles, resource monitoring and optional controls for workspaces and host services.
+
+You can install from Windows, macOS or Linux without the desktop app. Some desktop features, including chat, need separate services. See [what the installation includes](#what-the-installation-includes) and the [vendor notice](deploy/assets/NOTICE.md). Pocket Labs retains the rights to its interface. This is an independent project.
+
+**Alpha for spare devices.** We tested the USB setup flow, official SSH enrollment, pairing, HTTPS login, a reversible settings change and removal on one modified Pocket running firmware 0.1.62. Stock devices, direct HTTPS across a full reboot and end-to-end Windows and macOS setup still need physical testing.
+
+## How I use my Pocket
+
+**On the road**, I plug the Pocket into power and turn on my phone’s hotspot. I saved that network at home, so the Pocket can reconnect on its own. I open the console over Tailscale, unlock storage and check which models are running. [Set up and test your hotspot before you leave](#travel-checklist).
+
+**At my desk**, I connect my laptop over USB and use SSH. My development environment lives in an Incus container on the Pocket, so my files and tools stay there when I switch computers. I configured separate SSH and Tailscale access for the container.
+
+**For everyday assistance**, I open ZeroClaw’s web console or use browser chat. On my development setup, selected agents can share a self-hosted Hindsight memory bank. Those services and the container have their own setup steps.
+
+## What you can do
+
+[![Manage an existing development workspace on the Pocket](docs/walkthrough/real-env.png)](docs/walkthrough.md#5-explore-a-working-installation)
+
+- **After a reboot**, open the private HTTPS bookmark, unlock storage and check which models are running. Enable automatic model restore if you want the Pocket to reload your saved selection.
+- **For an agent workspace**, use a compatible Incus environment on the Pocket to install the ZeroClaw CLI, or run ZeroClaw as a Docker service. Configure the agent and its model separately.
+- **For shared memory**, the full development setup lets browser chat and authorized agents use the same self-hosted Hindsight bank. For example, an agent can save a project decision and another can recall it later. Grant access only to agents you trust with the contents of that bank. Selecting Hindsight does not migrate Vault data.
+- **For host services**, check the status of supported services and start or stop existing Vault and Hindsight containers.
+
+The workspace and host controls require the optional host integration and compatible runtimes. Browser chat, inference, Hindsight and the shared memory gateway require separate deployment and configuration. Setup does not enroll devices in Tailscale.
+
+### Experiments and future ideas
+
+I’ve used a wake word and the Pocket’s own microphone and speaker to talk to ZeroClaw running in an Incus container. That took manual setup. I’d like to explore a physical key that could unlock storage after power-up without getting the Pocket online or opening a browser. Hardware compatibility and integration with Tiiny’s unlock service are still open questions. The alpha does not include hands-free voice setup or physical-key unlock.
 
 ## Where the console runs
 
@@ -16,7 +45,7 @@ The offline tour uses sample data. Some features need separately installed servi
 | --- | --- | --- |
 | Automatic startup with direct HTTPS | The Pocket alone | Open the private HTTPS bookmark and unlock storage |
 | Automatic startup with SSH only | The Pocket, plus a tunnel while browsing | Reconnect through setup and unlock storage |
-| Foreground preview | The Pocket process and an open SSH session | Unlock storage independently and start another session |
+| Foreground diagnostics | The Pocket process and an open SSH session | Unlock storage independently and start another session |
 
 ```mermaid
 flowchart LR
@@ -31,6 +60,10 @@ flowchart LR
 
 ## Start here
 
+[Follow the illustrated setup walkthrough](docs/walkthrough.md) from USB detection and official SSH enrollment to sign-in and management on a physical Pocket.
+
+<a href="docs/walkthrough.md"><img src="docs/walkthrough/real-models.png" width="720" alt="Live TiinyOS Web model search showing Qwen3 results and NPU capacity"></a>
+
 **Just exploring?** Download the offline tour, open it in a browser and try six simulated features. It requires no login, device or network connection.
 
 **Testing a spare Pocket?** Choose the ZIP matching your computer. Extract the entire ZIP. Start the executable from a terminal so SSH and password prompts remain visible.
@@ -44,19 +77,42 @@ flowchart LR
 | Linux x64 | `./tiinyOSWeb-setup-linux-amd64` |
 | Linux ARM64 | `./tiinyOSWeb-setup-linux-arm64` |
 
-The launcher opens a local setup page with a random address. Keep that address private. **Find local names** checks whether two common names resolve locally. A match is a suggestion only. You can instead enter a trusted SSH alias or owner login and device address directly. Follow **Check compatibility → Install or update the preview → Open read-only session**. All password prompts stay in the terminal. See [the testing checklist](TESTING.md) before installation.
+The wizard runs on your computer. Connect the Pocket’s **To PC** port with a USB data cable and confirm the detected address. On Wi-Fi, enter the Pocket’s local IPv4 address. Setup supplies the standard login and port. Select **Install TiinyOS Web** if SSH already works. Keep the terminal open for prompts.
+
+### First time using SSH on a Pocket?
+
+Choose **First time? Set up SSH**. Setup uses [Tiiny’s official CLI](https://dev.tiiny.ai/#/api-reference-ssh) to connect, sign in, enable SSH and check its status. Review the agreement and register only the public key in the terminal. If your default Ed25519 key pair is missing, setup offers key generation through OpenSSH. It stops if only one half of the pair exists. Verify the device fingerprint independently before accepting a new host.
+
+<details>
+<summary>USB detection, custom SSH settings and manual enrollment</summary>
+
+![USB address detected in the laptop setup wizard](docs/setup.png)
+
+Setup recognizes the laptop address `172.16.122.82/30` and suggests `172.16.122.81`. It does not scan the network. A bare IPv4 address uses `tiiny` on port `3588`. For a different SSH configuration, enter an alias or `user@host:port`. The installation folder and diagnostics are under **Advanced options**.
+
+For manual enrollment, use the official CLI and verify the SSH command it prints before you run setup.
+
+```sh
+tiiny scan
+tiiny connect <device-ip>
+tiiny login
+tiiny ssh enable
+tiiny ssh status
+```
+
+</details>
 
 ## Requirements
 
-Choose the build for **your computer**, with `amd64` for Intel or AMD and `arm64` for Apple silicon or ARM PCs. macOS builds are labeled `darwin`. These builds are unsigned. Native Windows and macOS runs are still unverified. If your platform blocks an unsigned executable, use the offline tour. Verify their origin and checksum independently. Each file includes the ARM64 Pocket console and TiinyOS browser interface. You only need OpenSSH on the computer. No desktop TiinyOS installation, Go toolchain or vendor download is required.
+Choose the build for **your computer**, with `amd64` for Intel or AMD and `arm64` for Apple silicon or ARM PCs. macOS builds are labeled `darwin`. These builds are unsigned. Native Windows and macOS runs are still unverified. If your platform blocks an unsigned executable, use the offline tour. Verify their origin and checksum independently. Each file includes the ARM64 Pocket console and TiinyOS browser interface. Install OpenSSH on the computer. First-time SSH enrollment uses an installed Tiiny CLI or downloads a temporary copy of v0.0.11 verified against its pinned checksum. Existing SSH setups skip that download.
 
 Use a spare, unlocked ARM64 Pocket on idle firmware 0.1.62 with Python 3.10+, a storage password or management API key, and a trusted non-root SSH login. Check the host fingerprint independently before connecting. Allow 1152 MiB free. Install can create a new private folder directly under /data. Existing directories must belong to the SSH user and have mode 0700. Use a dedicated directory with simple names and no spaces. The launcher creates a console subdirectory there. The read-only session can run alongside a native console on port 8431. No Tailscale or model reload service is required. Read [the testing checklist](TESTING.md) first.
 
 ## Keep the console running on the Pocket
 
-1. Start setup while storage is unlocked. Choose **Check compatibility**, then **Install or update the preview**. At the management key prompt, enter the key or type `pair` to authenticate once with your storage password through the native loopback API. Setup validates the returned key before saving it to encrypted storage. Choose a separate console password.
-2. Choose **Start automatically after reboot** for the console and unlock gateway, or **Start automatically with host integrations** to also allow the console to manage supported host services. Confirm the device and enter your sudo password in the terminal. These options enable management access. Do not run a second controller.
-3. Choose **Local network and USB**, **Local network, USB and Tailscale**, **Tailscale only** or **SSH only**. The wizard defaults to local network and USB. Use an enrolled Tailscale or Headscale device for mesh access.
+1. Start setup while storage is unlocked. Choose **Install TiinyOS Web**. Setup checks compatibility automatically. At the management key prompt, enter the key or type `pair` to authenticate once with your storage password through the native loopback API. Setup validates the returned key before saving it to encrypted storage. Choose a separate console password.
+2. Choose **Enable automatic startup** for the console and unlock gateway, or **Advanced options → Start automatically with host integrations** to also allow the console to manage supported host services. Confirm the device and enter your sudo password in the terminal. These options enable management access. Do not run a second controller.
+3. Choose **Local network and USB**, **USB only**, **Local network, USB and Tailscale**, **Tailscale only** or **SSH only**. The wizard defaults to local network and USB. Use an enrolled Tailscale or Headscale device for mesh access.
 4. Bookmark the HTTPS address printed in your setup terminal. Verify the certificate as described below before entering any password. You can close setup and turn off the computer. After the Pocket reboots, open the bookmark, unlock storage once and sign in when the console starts.
 5. To update, roll back or switch host integrations, wait for operations to settle and choose **Disable automatic startup** first. This removes the generated certificate and network settings. Install the update, enable startup with the matching launcher, and check the new fingerprint. Uninstall also removes the managed model timer. Keep the recovery directory private.
 
@@ -79,33 +135,50 @@ The optional privileged broker checks the calling user on a private Unix socket.
 The terminal equivalents are `enable`, `integrate`, `connect` and `disable`. Append `local`, `all`, `mesh` or `ssh` after the directory for enable or integrate. Omitting the mode in terminal commands retains SSH-only access.
 
 ```sh
-./tiinyOSWeb-setup-linux-amd64 enable owner@pocket:3588 /data/tiinyos-web local
+./tiinyOSWeb-setup-linux-amd64 enable 172.16.122.81 /data/tiinyos-web local
 ```
 
 See [security guidance](SECURITY.md) for using an existing trusted certificate.
 
+## Travel checklist
+
+![Travel setup from hotspot enrollment through storage unlock and sign-in](docs/showcase.png)
+
+**Save your phone’s hotspot while you still have USB access.** The first thing you need after a reboot is a way to reach the storage unlock page. A workspace running on encrypted storage cannot provide that connection.
+
+1. **At home, keep the laptop connected over USB.** Turn on your phone’s hotspot. In the Pocket’s Wi-Fi settings, join it and save the network. Check that the phone lists the Pocket as connected. Keep the hotspot name and password the same when you travel.
+2. **Set up access on the Pocket itself.** For the Tailscale route, enroll both the phone and the Pocket host. Confirm that your access rules allow the phone to reach the host on TCP port 18443. In [automatic startup setup](#keep-the-console-running-on-the-pocket), choose **Local network, USB and Tailscale** to keep USB available as a fallback.
+3. **Bookmark the Pocket host’s HTTPS address on your phone.** Use the Tailscale address printed by setup, not the container’s address. [Verify the certificate](#console-access) against the trusted setup terminal before entering a password.
+4. **Rehearse the trip.** With USB recovery available, test somewhere the Pocket cannot join your home Wi-Fi. At your next planned reboot, turn on the hotspot and confirm the Pocket rejoins by itself. From the phone, check that the bookmark reaches the unlock page while storage is still locked. Unlock once, then sign in with your separate console password.
+
+**If the bookmark does not open**, first check whether the Pocket joined the hotspot. Then check that the host is reachable over Tailscale before unlock. If either step fails, reconnect over USB and use **Connect over SSH or recover access** in setup. Keep the laptop and data cable handy until you have tested the full sequence on your device.
+
 ## Optional terminal commands
 
-Use your trusted SSH alias or substitute the owner, host and SSH port below. Omit the port to use your SSH configuration. On macOS or Linux, make the verified file executable first. On Windows PowerShell use `.\tiinyOSWeb-setup-windows-amd64.exe` in place of the Linux filename.
+Use the detected USB IP below, substitute your Pocket’s IPv4 address or enter a trusted SSH alias. On macOS or Linux, make the verified file executable first. On Windows PowerShell use `.\tiinyOSWeb-setup-windows-amd64.exe` in place of the Linux filename.
 
 ```sh
 ./tiinyOSWeb-setup-linux-amd64 verify
-./tiinyOSWeb-setup-linux-amd64 check owner@pocket:3588 /data/tiinyos-web
-./tiinyOSWeb-setup-linux-amd64 install owner@pocket:3588 /data/tiinyos-web
-./tiinyOSWeb-setup-linux-amd64 run owner@pocket:3588 /data/tiinyos-web
+./tiinyOSWeb-setup-linux-amd64 check 172.16.122.81 /data/tiinyos-web
+./tiinyOSWeb-setup-linux-amd64 install 172.16.122.81 /data/tiinyos-web
+./tiinyOSWeb-setup-linux-amd64 run 172.16.122.81 /data/tiinyos-web
 ```
 
-Install first checks the host, transfers the payload over a separate connection and opens another SSH session for checks, the management key and a new console password. Enter secrets only when prompted. The verify command checks embedded integrity only. Run starts a foreground read-only session and forwards http://127.0.0.1:18431 automatically. Keep the terminal open. Stop with Ctrl+C. Use the same arguments with `rollback` or `uninstall` after stopping. In the wizard select **Uninstall and keep recovery files** and confirm the destination. The terminal shows the retired folder under your chosen directory’s console subfolder. It retains the API key, releases and journals. Reinstalling there starts a fresh read-only preview with new prompts. Management stays blocked while retired records are present. Foreground sessions end when you disconnect.
+Install first checks the host, transfers the payload over a separate connection and opens another SSH session for checks, the management key and a new console password. Enter secrets only when prompted. The verify command checks embedded integrity only. Run starts a foreground read-only session and forwards http://127.0.0.1:18431 automatically. Keep the terminal open. Stop with Ctrl+C. Use the same arguments with `rollback` or `uninstall` after stopping. In the wizard select **Advanced options → Uninstall and keep recovery files** and confirm the destination. The terminal shows the retired folder under your chosen directory’s console subfolder. It retains the API key, releases and journals. Reinstalling there starts a fresh installation with new prompts. Management stays blocked while retired records are present. Foreground sessions end when you disconnect.
 
 ## Management and automatic model restore
 
-Choose **Open management session** in setup or replace `run` with `manage`. This permits real device changes after sign-in. Owner sudo checks for existing controllers and provisions the systemd timer `tiinyos-web-residency.timer`. Only use one management installation. Leave any existing native controller in place and use read-only mode if setup reports a conflict. Stop other clients before making changes.
+Choose **Advanced options → Manage over SSH for this session** in setup or replace `run` with `manage`. This permits real device changes after sign-in. Owner sudo checks for existing controllers and provisions the systemd timer `tiinyos-web-residency.timer`. Only use one management installation. Leave any existing native controller in place and use read-only mode if setup reports a conflict. Stop other clients before making changes.
 
 In **Pocket settings → Host services → Model residency**, choose **Enable automatic restore**. This is off by default. The timer runs the owner worker when enabled, even after the SSH session ends. It records the idle loaded models on unlocked storage. After reboot and unlock it starts missing models one at a time. Disabling leaves loaded models alone. A pending restore needs inspection before another attempt. Re-enabling starts a fresh inventory. Uninstall needs sudo to remove the managed timer and service. Stop active operations first.
 
 ## Explore six features offline
 
-Run `python3 deploy/walkthrough.py /tmp/pocket-tour.html` and open that local file in a browser. The walkthrough uses the project’s management controls with simulated readings, in-memory profiles and no device connection. It contains no extracted TiinyOS assets. Try Models → Profiles → Coding, then Environments → Container development. Reload to reset the walkthrough.
+![Offline tour with simulated resources, models, agents, environments and host services](docs/tour.png)
+
+Try a model switch without changing a device. Open **Models → Profiles**, choose **Review plan** for Coding and see which models would load or unload. All readings in this tour are simulated.
+
+Run `python3 deploy/walkthrough.py /tmp/pocket-tour.html` and open that local file in a browser. The walkthrough uses the project’s management controls with simulated readings, in-memory profiles and no device connection. It contains no extracted TiinyOS assets. For a second example, open **Environments → Container development** to inspect the proposed resource limits. Reload to reset the walkthrough.
 
 ## Try the core UI without a Pocket
 
@@ -119,7 +192,7 @@ go run ./cmd/pocket-console -mode demo -addr 127.0.0.1:18431
 
 Open http://127.0.0.1:18431 on that machine. The demo uses sample data and the core dashboard. The TiinyOS desktop UI needs an authenticated session and the bundled renderer. Stop with Ctrl+C.
 
-## What the preview includes
+## What the installation includes
 
 | Component | Availability |
 | --- | --- |
@@ -139,7 +212,7 @@ On a Linux controller with Bash, Python 3.10+ and a patched Go toolchain, work o
 ```sh
 umask 077
 out=$(mktemp -d)
-deploy/build.sh --version 0.1.0-alpha.1 --out "$out/build"
+deploy/build.sh --version 0.1.0-alpha.2 --out "$out/build"
 python3 -I deploy/preview.py package "$out/build/pocket-console-linux-arm64" "$out/bundle"
 ```
 

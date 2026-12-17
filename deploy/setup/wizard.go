@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"crypto/rand"
 	_ "embed"
 	"fmt"
@@ -19,24 +18,6 @@ import (
 //go:embed wizard.html
 var wizardHTML string
 var tour []byte
-
-// Only resolve local service names. The owner chooses the trusted SSH alias.
-func suggestions() []string {
-	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
-	defer cancel()
-	var names []string
-	for _, name := range []string{"tiiny.local", "tiiny-pocket.local"} {
-		if ips, err := net.DefaultResolver.LookupIPAddr(ctx, name); err == nil {
-			for _, ip := range ips {
-				if ip.IP.IsPrivate() || ip.IP.IsLinkLocalUnicast() {
-					names = append(names, name)
-					break
-				}
-			}
-		}
-	}
-	return names
-}
 
 type assistant struct {
 	origin, root string
@@ -67,8 +48,8 @@ func (a *assistant) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			a.mu.Lock()
 			defer a.mu.Unlock()
 			fmt.Fprint(w, a.state)
-		case "discover":
-			fmt.Fprint(w, strings.Join(suggestions(), "\n"))
+		case "usb":
+			fmt.Fprint(w, usbAddress())
 		default:
 			http.NotFound(w, r)
 		}
@@ -96,8 +77,12 @@ func (a *assistant) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		confirmation += " " + mode
 	}
 	allowed := action == "install" || action == "check" || action == "run" || action == "connect"
-	if action == "manage" || action == "uninstall" || action == "enable" || action == "integrate" || action == "disable" {
+	if action == "enroll" || action == "manage" || action == "uninstall" || action == "enable" || action == "integrate" || action == "disable" {
 		allowed = r.PostForm.Get("confirm") == confirmation
+	}
+	if action == "enroll" && !enrollmentIP(host) {
+		http.Error(w, "Enter the Pocket’s local IPv4 address to set up SSH.", 400)
+		return
 	}
 	if _, _, err := destination(host); err != nil || !folder.MatchString(path) || !allowed {
 		http.Error(w, "Enter a trusted SSH alias or user@host[:port] and a private directory under /data.", 400)

@@ -40,7 +40,7 @@ def route(r):
             <div class="model-store-list-host"><input aria-label="Catalog search"></div></div></main></div><script src="/qr.js"></script><script src="/manage.js"></script><script src="/services.js"></script><script src="/start.js"></script>""",
         )
     elif path == "/healthz":
-        r.fulfill(json=dict(version="0.1.0-alpha.1", source="private.example"))
+        r.fulfill(json=dict(version="0.1.0-alpha.2", source="private.example"))
     elif path == "/desktop.css":
         r.fulfill(content_type="text/css", path=root.parent / "css/desktop.css")
     elif path == "/qr.js":
@@ -200,7 +200,7 @@ with sync_playwright() as p:
     with a.expect_download() as support:
         click("Save report")
     content = support.value.path().read_text()
-    assert json.loads(content) == dict(format="pocket-support-v1", console="0.1.0-alpha.1",
+    assert json.loads(content) == dict(format="pocket-support-v1", console="0.1.0-alpha.2",
         firmware="unknown",mode="standard",viewport="wide",updater="idle",modelStatus="available",
         incus="ready",mesh="running",hindsight="online")
     click("Back")

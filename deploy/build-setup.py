@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as work:
         [sys.executable, "-I", str(root / "walkthrough.py"), str(work / "tour.html")],
         check=True,
     )
-    for name in ("main.go", "stage.py", "wizard.go", "wizard.html"):
+    for name in ("main.go", "enroll.go", "stage.py", "wizard.go", "wizard.html"):
         shutil.copyfile(root / "setup" / name, work / name)
     (work / "embedded.go").write_text(
         'package main\nimport _ "embed"\n//go:embed payload.zip\nvar release []byte\n//go:embed tour.html\nvar walkthrough []byte\n'
@@ -74,6 +74,7 @@ with tempfile.TemporaryDirectory() as work:
                     str(output),
                     "main.go",
                     "embedded.go",
+                    "enroll.go",
                     "wizard.go",
                 ],
                 cwd=work,

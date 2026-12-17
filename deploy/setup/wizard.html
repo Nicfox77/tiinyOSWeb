@@ -27,33 +27,47 @@ footer{padding:16px 5px;font-size:12px}
 #open{display:block;margin-top:15px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #6297ef;outline-offset:3px}
-</style>
+details{margin:18px 0;color:var(--muted)}summary{cursor:pointer}#first{color:var(--ink)}#found{display:block;margin-top:5px}#network{margin-bottom:15px}</style>
 <main>
 <header>TiinyOS Web <span>Independent early access</span></header>
 <article>
-<h1>Connect your Pocket</h1>
-<p>Install on unlocked firmware 0.1.62. After enabling startup, Connect also works while locked. Keep the setup terminal open for password prompts.</p>
+<h1>Set up TiinyOS Web</h1>
+<p>Connect your activated Pocket by USB or enter its local IP address. Keep the terminal open for passwords.</p>
 <form>
-<label for="action">What would you like to do?</label>
-<select id="action" name="action"><option value="check">Check compatibility</option><option value="install">Install or update the preview</option><option value="run">Open read-only session</option><option value="manage">Open management session</option><option value="enable">Start automatically after reboot</option><option value="integrate">Start automatically with host integrations</option><option value="connect">Connect over SSH or recover access</option><option value="disable">Disable automatic startup</option><option value="uninstall">Uninstall and keep recovery files</option></select>
+<div class="row"><label for="host">Pocket address</label><button type="button" id="find">Detect USB</button></div>
+<input name="host" id="host" placeholder="192.168.1.50" autocomplete="off" required maxlength="255">
+<small id="found" role="status"></small>
+<details id="advanced"><summary>Advanced options</summary>
+<label for="action">Setup action</label>
+<select id="action" name="action">
+<option value="enroll">Set up SSH for the first time</option>
+<option value="install" selected>Install or update TiinyOS Web</option>
+<option value="enable">Start automatically after reboot</option>
+<option value="integrate">Start automatically with host integrations</option>
+<option value="connect">Connect over SSH or recover access</option>
+<option value="manage">Manage over SSH for this session</option>
+<option value="run">Read-only diagnostics</option>
+<option value="check">Check compatibility only</option>
+<option value="disable">Disable automatic startup</option>
+<option value="uninstall">Uninstall and keep recovery files</option></select>
+<label for="path">Installation folder on the Pocket</label>
+<input name="path" id="path" value="/data/tiinyos-web" autocomplete="off" required maxlength="300">
+<small>Stores the console, credentials and settings on encrypted storage. Use a new folder or one you own with permissions 0700. For existing SSH access, the address can also be an alias or user@host:port.</small>
+</details>
 <div id="network" hidden>
 <label for="access">How should devices reach the console?</label>
 <select name="access" id="access">
 <option value="local">Local network and USB</option>
+<option value="usb">USB only</option>
 <option value="all">Local network, USB and Tailscale</option>
 <option value="mesh">Tailscale only</option>
 <option value="ssh">SSH only</option>
 </select>
 <small>Direct access uses HTTPS on port 18443. Check the certificate fingerprint in the terminal before signing in. SSH recovery stays available.</small>
 </div>
-<div class="row"><label for="host">Trusted SSH destination</label><button type="button" id="find">Find local names</button></div>
-<input name="host" id="host" list="names" placeholder="owner@pocket:3588 or SSH alias" autocomplete="off" required maxlength="255">
-<datalist id="names"></datalist><small id="found">Verify the host key in your SSH client first.</small>
-<label for="path">Private folder on the Pocket</label>
-<input name="path" id="path" value="/data/tiinyos-web" autocomplete="off" required maxlength="300">
-<small>Setup can create a new folder under /data. Existing folders must be owner-only (0700).</small>
+<button type="button" id="first">First time? Set up SSH</button>
 <aside id="hint"></aside>
-<nav><a href="tour" target="_blank" rel="noopener">Try the offline tour ↗</a><button id="submit">Check Pocket</button></nav>
+<nav><a href="tour" target="_blank" rel="noopener">Try the offline tour ↗</a><button id="submit">Install TiinyOS Web</button></nav>
 <p id="status" role="status"></p><a id="open" hidden href="http://127.0.0.1:18431/" target="_blank" rel="noopener noreferrer">Open console when the terminal says ready ↗</a>
 </form>
 </article>
@@ -62,33 +76,43 @@ footer{padding:16px 5px;font-size:12px}
 <script>
 const el=id=>document.getElementById(id),form=document.querySelector('form');
 const actions={
+ enroll:['Set up SSH','The official Tiiny CLI will connect to this Pocket and guide you through sign-in and the SSH agreement in the terminal. Setup downloads a verified temporary CLI if needed and creates a default SSH key pair only if missing.'],
  enable:['Enable automatic startup','Install a private unlock gateway and management console with owner sudo. The console starts after storage unlock.'],
  integrate:['Enable startup and host access','Also install the privileged service for supported Docker apps, Incus and Tailscale. Existing runtimes are required.'],
  connect:['Connect','Open the private SSH tunnel. Unlock storage first if prompted, then sign in. The console keeps running when you disconnect.'],
  disable:['Disable automatic startup','Stop the persistent console and remove its gateway and optional host service. The separate model restore setting is preserved.'],
- check:['Check Pocket','Checks the host, directory, free space and preview port over SSH. No installation. Firmware and API access are verified during installation.'],
- install:['Install preview','Transfers a verified build to this folder and creates a console directory. Enter the management API key or type pair to authenticate locally with your storage password. Choose a new console password in the terminal. No startup service or firmware changes.'],
- uninstall:['Uninstall preview','Stop the session first. This moves the preview into a private recovery folder on the Pocket. Credentials and releases stay there.'],
+ check:['Check Pocket','Checks the host, directory, free space and console port over SSH. No installation. Firmware and API access are verified during installation.'],
+ install:['Install TiinyOS Web','Already have SSH access? Setup checks your Pocket and installs the console. Enter your management key or type pair in the terminal to use the storage password.'] ,
+ uninstall:['Uninstall TiinyOS Web','Stop the session first. This moves the preview into a private recovery folder on the Pocket. Credentials and releases stay there.'],
  manage:['Enable writes and connect','Allows device changes. Owner sudo checks for conflicting services and sets up a timer. Model restore starts off. Enable it under Pocket settings → Host services. Close the session with Ctrl+C.'],
  run:['Start session','Starts a read-only session over SSH. The terminal must stay open. Press Ctrl+C there to end the session.']
 };
-function update(){el('network').hidden=!['enable','integrate'].includes(el('action').value);const [title,hint]=actions[el('action').value];el('submit').textContent=title;el('hint').textContent=hint;}
+function update(){
+ const action=el('action').value;
+ el('first').hidden=action!=='install';
+
+
+ el('network').hidden=!['enable','integrate'].includes(el('action').value);const [title,hint]=actions[el('action').value];el('submit').textContent=title;el('hint').textContent=hint;}
 el('action').onchange=update;update();
-el('find').onclick=async()=>{
- el('found').textContent='Checking local names…';
+el('first').onclick=()=>{el('action').value='enroll';update();el('status').textContent='';};
+async function detect(){
+ const field=el('host'), initial=field.value;
  try{
- const list=(await (await fetch('discover')).text()).split('\n').filter(Boolean);
- el('names').replaceChildren(...list.map(n=>new Option(n,n)));
- el('found').textContent=list.length?'Possible matches · '+list.join(', ')+'. Verify the host key before use.':'No local names resolved. Enter the SSH destination manually.';
- }catch{el('found').textContent='Discovery unavailable. Enter a trusted SSH destination.'}
-};
+ const ip=(await (await fetch('usb')).text()).trim();
+ if(field.value!==initial||field.disabled)return;
+ if(ip&&!field.value){field.value=ip;el('found').textContent='USB connection detected. Confirm this is your Pocket.';}
+ else if(ip)el('found').textContent='USB address: '+ip;
+ else el('found').textContent='Enter the IP from TiinyOS or reconnect the USB data cable and try again.';
+ }catch{el('found').textContent='Enter the Pocket IP address manually.'}
+}
+el('find').onclick=detect;el('host').oninput=()=>el('found').textContent='';detect();
 function busy(v){for(const item of form.elements)item.disabled=v}
 form.onsubmit=async e=>{
  e.preventDefault();const data=new URLSearchParams(new FormData(form)),action=data.get('action');
- if(['uninstall','manage','enable','integrate','disable'].includes(action)){
+ if(['enroll','uninstall','manage','enable','integrate','disable'].includes(action)){
  const target=data.get('host')+' '+data.get('path');
  const network=['enable','integrate'].includes(action);
- if(!confirm(actions[action][0]+' on '+target+'? '+actions[action][1]+(network?' Access via '+el('access').selectedOptions[0].text+'.':'')))return;
+ if(!confirm(actions[action][0]+' on '+(action==='enroll'?data.get('host'):target)+'? '+actions[action][1]+(network?' Access via '+el('access').selectedOptions[0].text+'.':'')))return;
  data.set('confirm',action+' '+target+(network?' '+data.get('access'):''));
  }
  busy(true);el('open').hidden=true;
@@ -104,10 +128,10 @@ form.onsubmit=async e=>{
  if(state==='working')continue;
  el('open').hidden=true;
  if(state!=='done'){el('status').textContent='Setup stopped. Read the terminal message before retrying.';break}
- el('status').textContent={enable:'Automatic startup enabled. See the terminal for HTTPS addresses and the fingerprint. Connect opens SSH recovery.',integrate:'Startup and host access enabled. See the terminal for HTTPS addresses and the fingerprint. Connect opens SSH recovery.',disable:'Automatic startup disabled.',connect:'Tunnel closed. The console stays running.',check:'Host checks passed. Review installation below.',install:'Installation complete. Start a session when ready.',run:'Session ended.',manage:'Management session ended.',uninstall:'Preview retired. See the terminal for the recovery folder.'}[action];
- el('action').value=['enable','integrate','connect'].includes(action)?'connect':action==='uninstall'?'check':action==='check'?'install':'run';update();break
+ el('status').textContent={enroll:'SSH connection verified. Continue with installation.',enable:'Automatic startup enabled. See the terminal for HTTPS addresses and the fingerprint. Connect opens SSH recovery.',integrate:'Startup and host access enabled. See the terminal for HTTPS addresses and the fingerprint. Connect opens SSH recovery.',disable:'Automatic startup disabled.',connect:'Tunnel closed. The console stays running.',check:'Host checks passed. Review installation below.',install:'Installation complete. Enable automatic startup to manage the Pocket.',run:'Session ended.',manage:'Management session ended.',uninstall:'Console retired. See the terminal for the recovery folder.'}[action];
+ el('action').value=({enroll:'install',check:'install',install:'enable',enable:'connect',integrate:'connect',uninstall:'install',disable:'install'})[action]||action;update();break
  }
- }catch{el('status').textContent='Connection to setup closed. Check the terminal.'}finally{busy(false)}
+ }catch{el('status').textContent='Connection to setup closed. Check the terminal.'}finally{busy(false);update()}
 };
 </script>
 </html>
