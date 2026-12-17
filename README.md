@@ -20,6 +20,8 @@ You can install from Windows, macOS or Linux without the desktop app. Some deskt
 
 **On the road**, I plug the Pocket into power and turn on my phone’s hotspot. I saved that network at home, so the Pocket can reconnect on its own. I open the console over Tailscale, unlock storage and check which models are running. [Set up and test your hotspot before you leave](#travel-checklist).
 
+**From my Android phone**, I often use Termux to SSH over Tailscale into my Debian workspace on the Pocket. I can edit code, run tests and work with coding agents that use the Pocket’s local models. My phone is the terminal. The Pocket runs the tools, agents and models.
+
 **At my desk**, I connect my laptop over USB and use SSH. My development environment lives in an Incus container on the Pocket, so my files and tools stay there when I switch computers. I configured separate SSH and Tailscale access for the container.
 
 **For everyday assistance**, I open ZeroClaw’s web console or use browser chat. On my development setup, selected agents can share a self-hosted Hindsight memory bank. Those services and the container have their own setup steps.
