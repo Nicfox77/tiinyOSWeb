@@ -14,6 +14,7 @@ jobs:
         with:
           go-version: '1.27.5'
           cache: false
+      - run: deploy/build_test.sh
       - run: go vet ./...
       - run: go test -race ./...
       - run: python3 -B deploy/test_preview.py
@@ -36,3 +37,29 @@ jobs:
           go-version: '1.27.5'
           cache: false
       - run: go test ./deploy/setup
+  installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build the Pocket binary and six setup launchers
+        run: |
+          deploy/build.sh --out "$RUNNER_TEMP/pocket"
+          python3 -IB deploy/build-setup.py "$RUNNER_TEMP/pocket/pocket-console-linux-arm64" "$RUNNER_TEMP/setup"
+      - name: Verify the packaged launcher over simulated SSH
+        run: python3 -B deploy/verify-setup.py "$RUNNER_TEMP/setup/tiinyOSWeb-setup-linux-amd64"
+      - name: Test the setup wizard and offline tour in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          python -m pip install playwright==1.66.0
+          chrome="$(command -v google-chrome)"
+          python -IB deploy/walkthrough.py "$RUNNER_TEMP/tour.html"
+          python -B deploy/verify-walkthrough.py "$RUNNER_TEMP/tour.html" "$chrome"
+          python -B deploy/verify-wizard.py "$RUNNER_TEMP/setup/tiinyOSWeb-setup-linux-amd64" "$chrome" "$RUNNER_TEMP"

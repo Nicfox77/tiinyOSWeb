@@ -33,3 +33,9 @@ unshare -Urn sh -ec 'ip link set lo up; python3 -B deploy/verify-preview.py /pat
 ```
 
 These fixtures substitute the Pocket hardware, operating system checks, credentials and firmware services. A successful simulation still needs confirmation on stock hardware.
+
+## Automated checks
+
+GitHub Actions runs **Verify source** on pushes and pull requests. The Linux checks cover Go vet, race detection, Python deployment tests, JavaScript syntax and an ARM64 build fixture. Setup unit tests run on Linux, macOS and Windows.
+
+The installer job builds all six launchers, then exercises the Linux x64 launcher with simulated SSH. Chrome tests the offline tour and setup wizard at narrow and wide screen sizes. These checks require no Pocket, real SSH credentials or access to a private network. They do not establish compatibility with physical hardware.
