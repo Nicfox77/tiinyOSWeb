@@ -1,0 +1,23 @@
+{{define "content"}}
+<section class="card panel" aria-labelledby="operation-heading">
+<h2 id="operation-heading">{{.Action}} · {{.AppTarget}}</h2>
+{{if .AppResult}}
+<p role="status">{{.AppResult.Message}}</p>
+{{if .AppResult.Unknown}}<p>The device may still be working. This request will not be retried automatically. Check Apps and the service status before submitting another operation.</p>{{end}}
+{{if .ErrorMessage}}<p role="alert">{{.ErrorMessage}}</p>{{end}}
+<a class="btn" href="/apps">Check Apps</a>
+{{else}}
+<p>This changes the device's app service. Other applications and model services are independent.</p>
+{{if eq .Action "remove"}}<p>First confirm the app is stopped. Remove only this service record. Its persistent data directory and named volumes must be preserved.</p>{{end}}
+{{if eq .Action "install"}}<p>Install the approved app package with its own persistent data directory. Existing service records will not be replaced.</p>{{end}}
+<form action="/apps/action" method="post">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<input type="hidden" name="id" value="{{.AppID}}">
+<input type="hidden" name="action" value="{{.Action}}">
+<p><label><input type="checkbox" name="confirm" value="{{.Action}}:{{.AppID}}" required> I confirm {{.Action}} for {{.AppTarget}}.</label></p>
+<button class="btn" type="submit">Confirm {{.Action}}</button>
+<a class="link" href="/apps">Cancel</a>
+</form>
+{{end}}
+</section>
+{{end}}

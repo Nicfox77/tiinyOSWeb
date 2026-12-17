@@ -1,0 +1,38 @@
+name: Verify source
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: python3 -B deploy/test_preview.py
+      - run: python3 -B deploy/test_pocket_host.py
+      - run: deploy/build.sh --version 0.1.0-alpha.1
+      - run: node --check web/static/js/desktop-manage.js && node --check web/static/js/desktop-services.js
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: go test ./deploy/setup

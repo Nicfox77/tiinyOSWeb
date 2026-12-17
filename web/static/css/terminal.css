@@ -1,0 +1,82 @@
+:root {
+  color-scheme: dark;
+  font: 14px system-ui;
+  background: #101216;
+  color: #f3f4f6;
+}
+body {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #191c22;
+}
+header {
+  border-bottom: 1px solid #343940;
+}
+footer {
+  border-top: 1px solid #343940;
+  justify-content: flex-end;
+}
+footer span {
+  margin-right: auto;
+  color: #b7becb;
+}
+#guest {
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+#state {
+  flex: 1;
+  color: #a6b2c4;
+  font-size: 13px;
+}
+#state[data-live] {
+  color: #80dfba;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: #30353e;
+  border: 1px solid #454b55;
+  border-radius: 9px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+button:hover {
+  background: #464e59;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+main {
+  overflow: hidden;
+  min-width: 0;
+  margin: 10px;
+}
+@media (max-width: 600px) {
+  header,
+  footer {
+    padding: 7px;
+    gap: 4px;
+  }
+  header strong {
+    width: 100%;
+  }
+  button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  footer span {
+    display: none;
+  }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="csrf" content="{{.CSRF}}">
+<title>{{.ID}} · TiinyOS Terminal</title>
+<link rel="stylesheet" href="/static/xterm/xterm.css">
+<link rel="stylesheet" href="/static/css/terminal.css">
+<script defer src="/static/xterm/xterm.js"></script>
+<script defer src="/static/xterm/addon-fit.js"></script>
+<script defer src="/static/js/terminal.js"></script>
+</head>
+<body>
+<header>
+<strong id="guest">{{.ID}}</strong>
+<span id="state" role="status">Ready</span>
+<button id="connect">Connect</button>
+<button id="disconnect" disabled>Disconnect</button>
+</header>
+<main id="terminal" aria-label="Container terminal"></main>
+<footer>
+<span>Guest root · Incus</span>
+<button data-key="3">Ctrl C</button><button data-key="9">Tab</button><button data-key="27">Esc</button>
+<button data-key="A">↑</button><button data-key="B">↓</button><button data-key="D">←</button><button data-key="C">→</button>
+</footer>
+</body>
+</html>

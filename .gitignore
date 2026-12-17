@@ -1,0 +1,31 @@
+/dist/
+/tmp/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.pyc
+# Local vendor inputs, generated desktop payloads and owner state
+/private/
+/tiiny-port/
+/node_modules/
+*.pkg
+*.dmg
+*.asar
+*.pem
+*.key
+*.p12
+*.safetensors
+*.gguf
+*.db
+*.sqlite*
+
+# Private preview output
+/preview/
+/bundle/
+/renderer/
+*.tar.gz
+*.tar.zst
+/release-output/

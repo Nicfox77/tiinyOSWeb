@@ -1,0 +1,51 @@
+{{define "model-controls"}}
+<div id="model-controls" aria-live="polite" {{if or .ModelCatalog.Pending .ModelCatalog.Watch}}hx-get="/partials/model-controls?q={{.Query}}&amp;state={{.ModelState}}" hx-trigger="every 5s" hx-swap="outerHTML"{{end}}>
+ <div class="model-summary">
+ <p class="budget-line"><strong>NPU residency</strong> · {{.ModelCatalog.Budget}}</p>
+ {{with .ModelCatalog.BudgetUsed}}<meter class="residency-meter" min="0" max="100" value="{{.}}" aria-label="NPU residency percent units">{{.}} / 100</meter>{{end}}
+ <p class="row-meta">Residency units reserved by models, out of 100. This is separate from utilization.</p>
+ {{if .ModelCatalog.Storage}}<p class="row-meta">{{.ModelCatalog.Storage}}</p>{{end}}{{if .ModelCatalog.FreeSpace}}<p class="row-meta">{{.ModelCatalog.FreeSpace}}</p>{{end}}
+ </div>
+ {{if .ModelCatalog.Blocked}}<p class="control-notice" role="status">{{.ModelCatalog.Blocked}}</p>{{end}}
+ {{if .ModelCatalog.Message}}<p class="control-notice" role="status">{{.ModelCatalog.Message}}</p>{{end}}
+ <div class="model-toolbar">
+ <a class="btn" href="/models">All models</a><a class="btn" href="/models?state=loaded">Loaded models</a>
+ {{if .ModelCatalog.UnloadAllID}}<a class="btn" href="/controls/confirm?area=models&amp;id={{.ModelCatalog.UnloadAllID}}&amp;action=unload-all">Unload all models</a>{{end}}
+ {{if .ModelCatalog.CanInterruptAll}}<a class="btn btn-danger" href="/controls/confirm?area=models&amp;id=all&amp;action=interrupt-all">Interrupt all generation</a>{{end}}
+ <button class="btn" type="button" hx-get="/partials/model-controls?q={{.Query}}&amp;state={{.ModelState}}" hx-target="#model-controls" hx-swap="outerHTML">Refresh status</button>
+ </div>
+ {{if .ModelCatalog.Jobs}}
+ <section aria-labelledby="model-jobs-heading"><h3 id="model-jobs-heading">Operations in progress</h3>
+ {{range .ModelCatalog.Jobs}}<article class="model-job"><strong>{{.Action}} · {{.ModelID}}</strong><span class="pill pill-muted">{{.State}}</span><p>{{.Message}}</p>{{if eq .Action "download"}}<a class="btn btn-danger" href="/controls/confirm?area=models&amp;id={{.ModelID}}&amp;action=cancel-download">{{if eq .State "queued"}}Remove from queue{{else}}Cancel download{{end}}</a>{{end}}{{with .Progress}}<progress max="100" value="{{.}}">{{.}}%</progress><span>{{progressPercent .}}%</span>{{end}}</article>{{end}}
+ </section>{{end}}
+ <h3>Installed</h3>
+ <ul class="control-models" role="list">
+ {{range .ModelCatalog.Installed}}
+  <li class="control-model">
+   <div><h4>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</h4><p class="row-meta exact-id">{{.ID}}</p><p class="row-meta">{{.Kind}} · {{.Capabilities}}{{if .Size}} · {{.Size}}{{end}}</p>
+   {{if .Details}}<details class="model-details" data-model-id="{{.ID}}"><summary>Model details</summary><dl>{{range .Details}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl></details>{{end}}
+   </div>
+   <div class="control-model-status"><span class="pill pill-muted">{{.Status}}</span><span class="row-meta">{{.Cost}} residency units</span></div>
+   <div class="model-buttons">
+   {{$model:=.}}
+   {{if .Actions}}{{range .Actions}}<a class="btn{{if or (eq . "delete") (eq . "cancel-download")}} btn-danger{{end}}" href="/controls/confirm?area=models&amp;id={{$model.ID}}&amp;action={{.}}">{{if eq . "cancel-download"}}Cancel download{{else if eq . "interrupt"}}Interrupt generation{{else if eq . "load"}}Load{{else if eq . "unload"}}Unload{{else}}Delete model{{end}}</a>{{end}}
+   {{else if and (not $.ModelCatalog.Blocked) (not $.ModelCatalog.Pending)}}{{if .Action}}<a class="btn" href="/controls/confirm?area=models&amp;id={{.ID}}&amp;action={{.Action}}">Review {{.Action}}</a>{{end}}{{end}}
+
+   </div>
+  </li>
+ {{else}}<li class="empty">No installed models match this view.</li>{{end}}
+ </ul>
+ <details class="online-catalog" id="model-store" {{if .Query}}open{{end}}><summary>Model store</summary>
+ <p class="panel-intro">Downloads run in the background, one at a time, and do not load a model automatically. You can queue up to 20 more models, cancel waiting items, and leave the page; the queue is saved across console restarts. Free space is checked again before each transfer. Known sizes are checked against free space with working room. When the device omits a size, at least 10 GiB free is required; the final space requirement is unknown.</p>
+ {{if .ModelCatalog.OnlineError}}<p class="control-notice">{{.ModelCatalog.OnlineError}}</p>{{end}}
+ <ul class="control-models" role="list">{{range .ModelCatalog.Online}}
+ <li class="control-model"><div><h4>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</h4><p class="row-meta exact-id">{{.ID}}</p><p class="row-meta">{{.Kind}} · {{.Capabilities}}{{if .Size}} · {{.Size}}{{end}}</p></div><span class="row-meta">{{.Cost}} residency units</span>
+ {{$model:=.}}{{range .Actions}}<a class="btn btn-primary" href="/controls/confirm?area=models&amp;id={{$model.ID}}&amp;action={{.}}">Download</a>{{end}}</li>
+ {{else}}<li class="empty">No online models reported for this filter.</li>{{end}}</ul>
+ </details>
+ <section class="model-activity" aria-labelledby="model-tasks-heading"><h3 id="model-tasks-heading">Running tasks</h3><p class="row-meta">{{.ModelCatalog.TasksMessage}}</p>
+ {{range .ModelCatalog.Tasks}}<div class="model-job"><strong>{{.Name}}</strong>{{if .ModelID}}<span class="exact-id">{{.ModelID}}</span>{{end}}<span class="row-meta">{{.Source}}</span></div>{{else}}<p>No managed inference task is currently observed.</p>{{end}}
+ <p class="row-meta">Interrupt stops generation; unload releases model residency; delete removes downloaded files.</p></section>
+ {{if .ModelCatalog.History}}<details class="model-history" id="model-history"><summary>Recent model operations</summary>{{range .ModelCatalog.History}}<article class="model-job"><strong>{{.Action}} · {{.ModelID}}</strong><span class="pill pill-muted">{{.State}}</span><p>{{.Message}}</p><time>{{.Started}}</time></article>{{end}}</details>{{end}}
+</div>
+{{end}}

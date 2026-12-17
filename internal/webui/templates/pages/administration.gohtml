@@ -1,0 +1,202 @@
+{{define "content"}}
+<section class="card panel admin-panel">
+ <a class="link" href="{{if eq .ActiveNav "settings"}}/settings{{else}}/{{.ActiveNav}}{{end}}">← Back</a><nav class="model-toolbar admin-nav" aria-label="Administration"><a class="btn" href="/settings/access">Console access and API</a><a class="btn" href="/settings/account">Device account</a><a class="btn" href="/network/wifi">Wi-Fi setup</a><a class="btn" href="/apps/manage">App maintenance</a></nav>
+ {{if .ErrorMessage}}<p class="control-notice" role="alert">{{.ErrorMessage}}</p>{{end}}
+ {{if eq .Administration.Section "access"}}
+ <h2 class="section-title">Console access and API</h2>
+ <p>Your console administrator password, device storage password, Linux SSH password and application accounts are separate.</p>
+ <h3>Change console password</h3>
+
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="access"><input type="hidden" name="action" value="console-password"><input type="hidden" name="ticket" value="{{index $.AdminTickets "console-password"}}">
+<label>Current console password<input type="password" name="current" maxlength="1024" autocomplete="current-password" required></label><label>New console password<input type="password" name="password" maxlength="1024" autocomplete="new-password" minlength="16" required></label><label>Repeat new console password<input type="password" name="repeat" maxlength="1024" autocomplete="new-password" minlength="16" required></label>
+<p class="form-note">Changing the password signs out every console session.</p>
+<button class="btn" type="submit">Change console password</button></form>
+
+<h3>Signed-in browsers</h3><p>Sessions expire after eight hours and are cleared when the console restarts. Browser descriptions are supplied by the client.</p>
+<ul>{{range .Sessions}}<li>{{if .Current}}This browser · {{end}}{{.Browser}} · expires {{.Expires}}</li>{{end}}</ul>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="access"><input type="hidden" name="action" value="revoke-others"><input type="hidden" name="ticket" value="{{index $.AdminTickets "revoke-others"}}">
+<label>Console password<input type="password" name="current" maxlength="1024" autocomplete="current-password" required></label>
+
+<button class="btn" type="submit">Sign out other browsers</button></form>
+
+{{if gt (len .Sessions) 1}}<details><summary>Revoke an individual browser</summary>{{range .Sessions}}{{if not .Current}}<p>{{.Browser}} · expires {{.Expires}}</p><form class="admin-form" method="post" action="/administration/action"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="access"><input type="hidden" name="action" value="revoke-session"><input type="hidden" name="ticket" value="{{index $.AdminTickets "revoke-session"}}"><input type="hidden" name="target" value="{{.ID}}"><label>Console password<input type="password" name="current" autocomplete="current-password" required></label><button class="btn" type="submit">Sign out this browser</button></form>{{end}}{{end}}</details>{{end}}
+<h3>Application API access</h3><p>OpenAI-compatible base URL</p><input class="api-base" data-api-base aria-label="API base URL" value="{{.APIBase}}" readonly>
+<p>Load a suitable model in Models before calling it. The application API key is separate from the vendor device-management key. This entry point provides the verified OpenAI-compatible surface; additional protocols are not enabled here.</p>
+<pre class="api-example">curl "$TIINY_BASE_URL/models" -H "Authorization: Bearer $TIINY_API_KEY"</pre>
+<p>Remote rotation of the vendor key is not exposed by the documented API. Application-key replacement also requires updating the inference gateway and its clients; this page displays the currently configured key.</p>
+<div data-api-key-result {{if not .APIKey}}hidden{{end}}><label>Application API key<input type="password" id="revealed-api-key" data-sensitive value="{{.APIKey}}" readonly autocomplete="off"></label><button class="btn" type="button" data-copy="revealed-api-key">Copy API key</button><button class="btn" type="button" data-reveal="revealed-api-key">Show / hide key</button><p>Visible only in this response. The key is cleared when you leave this screen.</p></div><p data-api-key-notice role="status"></p>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="access"><input type="hidden" name="action" value="reveal-key"><input type="hidden" name="ticket" value="{{index $.AdminTickets "reveal-key"}}">
+<label>Console password<input type="password" name="current" maxlength="1024" autocomplete="current-password" required></label>
+
+<button class="btn" type="submit">Reveal application API key</button></form>
+
+ {{else if eq .Administration.Section "account"}}
+ <h2 class="section-title">Device account</h2><p>These settings belong to Tiiny storage and its local account. They do not change your console login, Linux SSH password or Open WebUI account.</p>
+ {{template "administration-status" .}}
+ <h3>Display name</h3>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="display-name"><input type="hidden" name="ticket" value="{{index $.AdminTickets "display-name"}}">
+<label>Display name<input type="text" name="value" value="{{.Administration.Name}}" maxlength="64" required></label>
+
+<button class="btn" type="submit">Save display name</button></form>
+
+<h3>Change device storage password</h3>{{if not .Administration.PasswordReady}}<p class="control-notice">Password changes require verified credential handover for the console and inference gateway. This installation has not enabled it.</p>{{end}}<p>Use 8–20 characters containing letters and numbers. Save it before changing it; the native unlock screen will ask for this password after reboot. Existing device-management keys are invalidated. The console and managed inference gateway re-pair automatically; external SDK/CLI clients must log in again.</p>
+<fieldset {{if not .Administration.PasswordReady}}disabled{{end}}><form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="device-password"><input type="hidden" name="ticket" value="{{index $.AdminTickets "device-password"}}">
+<label>Current device password<input type="password" name="current" maxlength="1024" autocomplete="current-password" required></label><label>New device password<input type="password" name="password" maxlength="1024" autocomplete="new-password" minlength="8" required></label><label>Repeat new device password<input type="password" name="repeat" maxlength="1024" autocomplete="new-password" minlength="8" required></label>
+<p class="form-note">Save the new password before submitting. It will be needed to unlock storage.</p>
+<button class="btn" type="submit">Change device password</button></form></fieldset>
+
+<details><summary>Verify a working password after an uncertain change</summary><p>This checks the password you enter and resolves an earlier uncertain password change without repeating it.</p>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="device-password-verify"><input type="hidden" name="ticket" value="{{index $.AdminTickets "device-password-verify"}}">
+<label>Working device password<input type="password" name="current" maxlength="1024" autocomplete="current-password" required></label>
+
+<button class="btn" type="submit">Verify device password</button></form>
+
+</details>
+<details><summary>Re-pair managed device access</summary><p>Authenticate with the current storage password and refresh the console and managed inference gateway's device keys. The storage password is retained. External SDK/CLI clients keep their own login state.</p>
+<form class="admin-form" method="post" action="/administration/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="device-repair"><input type="hidden" name="ticket" value="{{index .AdminTickets "device-repair"}}"><label>Current storage password<input type="password" name="current" autocomplete="current-password" required></label><button class="btn" type="submit">Re-pair device access</button></form></details>
+<h3>Recovery email</h3><p>First request a code, then enter the same email and its received code. Changing an existing recovery email also requires the current device password. These workflows follow the vendor API and may be unavailable on older firmware. No message is sent until you submit Request code.</p>
+<details><summary>Bind a recovery email</summary>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="email-send"><input type="hidden" name="ticket" value="{{index $.AdminTickets "email-send"}}">
+<label>Email address<input type="email" name="email" value="" maxlength="254" required></label>
+
+<button class="btn" type="submit">Request code</button></form>
+
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="email-bind"><input type="hidden" name="ticket" value="{{index $.AdminTickets "email-bind"}}">
+<label>Email address<input type="email" name="email" value="" maxlength="254" required></label><label>Received verification code<input type="text" name="code" value="" maxlength="16" required></label>
+
+<button class="btn" type="submit">Verify and bind email</button></form>
+
+</details>
+<details><summary>Replace existing recovery email</summary>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="email-update-send"><input type="hidden" name="ticket" value="{{index $.AdminTickets "email-update-send"}}">
+<label>Email address<input type="email" name="email" value="" maxlength="254" required></label><label>Current device password<input type="password" name="current" maxlength="1024" autocomplete="current-password" required></label>
+
+<button class="btn" type="submit">Request code</button></form>
+
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="account"><input type="hidden" name="action" value="email-update"><input type="hidden" name="ticket" value="{{index $.AdminTickets "email-update"}}">
+<label>Email address<input type="email" name="email" value="" maxlength="254" required></label><label>Current device password<input type="password" name="current" maxlength="1024" autocomplete="current-password" required></label><label>Received verification code<input type="text" name="code" value="" maxlength="16" required></label>
+
+<button class="btn" type="submit">Verify and replace email</button></form>
+
+</details>
+<p>This device is already activated. Activation belongs to first-run setup; no reset or reactivation is performed here. Email recovery while storage is locked still requires the vendor recovery client.</p>
+ {{else if eq .Administration.Section "wifi"}}
+ <h2 class="section-title">Wi-Fi setup</h2><p>A Wi-Fi change can disconnect this browser, SSH and the mesh. Keep a working USB connection until the new state is verified. The device continues an accepted change even if your browser disconnects. Automatic rollback to the old Wi-Fi password is unavailable.</p>
+ {{template "administration-status" .}}
+ <form class="admin-form" method="post" action="/administration/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="section" value="wifi"><input type="hidden" name="action" value="wifi-test"><input type="hidden" name="ticket" value="{{index .AdminTickets "wifi-test"}}"><button class="btn" type="submit">Test current Wi-Fi internet access</button></form>
+<a class="btn" href="/network/wifi?scan=1">Scan networks</a><ul>{{range .Administration.Networks}}<li><strong>{{.SSID}}</strong> · {{.Signal}}%{{if .Connected}} · connected{{end}}</li>{{end}}</ul>
+ <h3>Join or switch networks</h3>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="wifi"><input type="hidden" name="action" value="wifi-connect"><input type="hidden" name="ticket" value="{{index $.AdminTickets "wifi-connect"}}">
+<label>Network name (SSID)<input type="text" name="target" value="" maxlength="32" list="wifi-networks" required></label><datalist id="wifi-networks">{{range .Administration.Networks}}<option value="{{.SSID}}">{{end}}</datalist><label>Wi-Fi password<input type="password" name="password" maxlength="128" autocomplete="off"></label>
+
+<button class="btn" type="submit">Join network</button></form>
+
+<details><summary>Radio and disconnect controls</summary>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="wifi"><input type="hidden" name="action" value="wifi-disconnect"><input type="hidden" name="ticket" value="{{index $.AdminTickets "wifi-disconnect"}}">
+<label>Network to disconnect<input type="text" name="target" value="{{.Administration.SSID}}"  required></label>
+
+<button class="btn" type="submit">Disconnect Wi-Fi</button></form>
+
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="wifi"><input type="hidden" name="action" value="wifi-on"><input type="hidden" name="ticket" value="{{index $.AdminTickets "wifi-on"}}">
+
+
+<button class="btn" type="submit">Turn Wi-Fi on</button></form>
+
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="wifi"><input type="hidden" name="action" value="wifi-off"><input type="hidden" name="ticket" value="{{index $.AdminTickets "wifi-off"}}">
+
+
+<button class="btn" type="submit">Turn Wi-Fi off</button></form>
+
+</details><p>After a change, refresh status and verify a reported address before removing USB. The mesh hostname returns when the device reconnects; a new LAN address may differ.</p>
+{{else if eq .Administration.Section "apps"}}
+ <h2 class="section-title">App setup and maintenance</h2><a class="btn" href="/apps/manage">Refresh app controls</a>
+ <p>Manage approved Open WebUI and custom community containers here. Core device, console, gateway and import services are protected. Stop an app before updating, rolling back or removing it. Service backups preserve configuration; they do not reverse an application database migration.</p>
+ {{template "administration-status" .}}
+ {{if not .Administration.CredentialReady}}<details><summary>Open WebUI first-time credential setup</summary><p>Use the application gateway key, not the vendor management key. A new WebUI session secret is generated on the device. Existing credentials are retained.</p>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-setup"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-setup"}}">
+<label>Application gateway API key<input type="password" name="password" maxlength="1024" autocomplete="new-password" required></label>
+
+<button class="btn" type="submit">Set up Open WebUI credentials</button></form>
+
+</details>{{else}}<p>Open WebUI application credentials are configured. Its own administrator account is created inside WebUI.</p>{{end}}
+{{range .Administration.Apps}}<article class="card panel managed-app"><h3>{{.Name}}</h3><p>{{.ID}} · {{.Status}}</p><p class="row-meta">{{.Image}}</p><p>Persistent data: {{.DataPath}} · port {{.Port}}</p>
+{{if eq .Status "not installed"}}<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-install"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-install"}}">
+<input type="hidden" name="target" value="{{.ID}}">
+
+<button class="btn" type="submit">Install service</button></form>{{end}}
+
+{{if or (eq .Status "stopped") (eq .Status "exited") (eq .Status "created") (eq .Status "dead")}}<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-start"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-start"}}">
+<input type="hidden" name="target" value="{{.ID}}">
+
+<button class="btn" type="submit">Start</button></form>{{end}}
+
+{{if eq .Status "running"}}<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-stop"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-stop"}}">
+<input type="hidden" name="target" value="{{.ID}}">
+
+<button class="btn" type="submit">Stop</button></form>{{end}}
+
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-health"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-health"}}">
+<input type="hidden" name="target" value="{{.ID}}">
+
+<button class="btn" type="submit">Check status</button></form>
+
+{{if or (eq .Status "stopped") (eq .Status "exited") (eq .Status "created") (eq .Status "dead")}}<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-remove"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-remove"}}">
+<input type="hidden" name="target" value="{{.ID}}">
+
+<button class="btn" type="submit">Remove service</button></form>{{end}}
+
+{{if and (ne .ID "open-webui") (eq .Status "not installed")}}
+<form class="admin-form" method="post" action="/administration/action"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-forget"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-forget"}}"><input type="hidden" name="target" value="{{.ID}}"><button class="btn" type="submit">Forget removed app settings</button></form>
+{{end}}
+{{if eq .ID "open-webui"}}<a class="btn" data-webui-link href="/apps" target="_blank" rel="noopener">Open WebUI ↗</a><p>WebUI keeps its own user accounts. Open Get started to create its first administrator; no account is created by installing the service. Load a model in Models before chatting.</p>{{else}}{{if .OpenURL}}<a class="btn" href="{{.OpenURL}}" target="_blank" rel="noopener">Open app (HTTP) ↗</a>{{end}}<p>Open this app using the device's numeric IP address and port {{.Port}}. Its custom port has no HTTPS proxy; .dev hostnames require HTTPS.</p>{{end}}
+{{if and (ne .ID "open-webui") (ne .Status "running") (ne .Status "not installed")}}
+<details><summary>Repair data directory ownership</summary><p>Set the directory owner to the image's UID/GID while this app is stopped. Existing files and their ownership are retained.</p><form class="admin-form" method="post" action="/administration/action"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-data-owner"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-data-owner"}}"><input type="hidden" name="target" value="{{.ID}}"><label>Data owner UID<input type="number" name="owner_uid" value="{{.OwnerUID}}" min="0" max="2147483647" required></label><label>Data owner GID<input type="number" name="owner_gid" value="{{.OwnerGID}}" min="0" max="2147483647" required></label><button class="btn" type="submit">Set data directory owner</button></form></details>{{end}}
+<details><summary>Update or repair</summary><p>Enter an explicit image tag or digest with ARM64 support. The current service is backed up privately, then replaced with the same data mount and settings. Installation does not start the app automatically.</p>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-update"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-update"}}">
+<input type="hidden" name="target" value="{{.ID}}"><label>Container image (tag or digest)<input type="text" name="image" value="{{.Image}}"  required></label>
+
+<button class="btn" type="submit">Replace app image</button></form>
+
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-repair"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-repair"}}">
+<input type="hidden" name="target" value="{{.ID}}">
+
+<button class="btn" type="submit">Repair a refused installation</button></form>
+
+{{if .Backups}}<h4>Restore a service configuration</h4>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-rollback"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-rollback"}}">
+<input type="hidden" name="target" value="{{.ID}}"><label>Private service backup<select name="value">{{range .Backups}}<option value="{{.}}">{{.}}</option>{{end}}</select></label>
+
+<button class="btn" type="submit">Restore selected service backup</button></form>
+
+{{end}}</details></article>{{end}}
+ {{if .Administration.AppDataReady}}<details><summary>Install a custom community container</summary><p>Choose an ARM64 image with an explicit tag or digest. This form creates one unprivileged container with a dedicated data directory, bridged networking, a published port, a 1 GiB memory limit and two CPU cores. Apps that require privileged access or a multi-container stack need a separately reviewed package.</p>
+<form class="admin-form" method="post" action="/administration/action" autocomplete="off">
+ <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="section" value="apps"><input type="hidden" name="action" value="app-create"><input type="hidden" name="ticket" value="{{index $.AdminTickets "app-create"}}">
+<label>Service ID (community- prefix)<input type="text" name="target" value="" pattern="community-[a-z0-9_-]+" maxlength="64" required></label><label>Container image (tag or digest)<input type="text" name="image" value=""  required></label><label>Host port<input type="number" name="host_port" value="" min="1024" max="65535" required></label><label>Container port<input type="number" name="container_port" value="" min="1" max="65535" required></label><label>Container data directory<input type="text" name="data_path" value="/data"  required></label><label>Image user UID for data ownership<input type="number" name="owner_uid" min="0" max="2147483647" value="1000" required></label><label>Image group GID for data ownership<input type="number" name="owner_gid" min="0" max="2147483647" value="1000" required></label><p>Use the UID/GID from the image documentation. Retained files keep their owners; use the same values when reinstalling.</p><label>Environment variables (JSON object, optional)<textarea name="environment" maxlength="4096" rows="3" placeholder="{}"></textarea></label>
+
+<button class="btn" type="submit">Create custom app</button></form>
+
+</details>{{else}}<p>Custom app installation requires the private data mount and ownership setup.</p>{{end}}{{end}}</section>{{end}}

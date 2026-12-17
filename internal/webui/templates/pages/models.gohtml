@@ -1,0 +1,53 @@
+{{define "content"}}
+<section class="card panel" aria-labelledby="models-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="models-heading">Model library</h2>
+    {{if .Sample}}<span class="sample-chip">Sample values</span>{{end}}
+  </div>
+  <p class="panel-intro">{{if .Sample}}Models that would live in the device model store. The preview lists a fixed sample set.{{else}}Installed models reported by the device.{{end}} {{if not .ModelCatalog}}Model loading, downloads and deletion are unavailable here.{{end}}</p>
+  {{if .Authenticated}}<p>{{if .ModelStoreEnabled}}<a class="btn btn-primary" href="/models/store/" target="_self" data-store-link>TiinyOS Model Store</a> {{end}}<a class="btn" href="/apps" data-audio-link target="_blank" rel="noopener">Open Audio studio ↗</a> <a class="btn" href="/models/imports">Import models</a> <a class="btn" href="/models/benchmarks">Benchmarks</a></p>{{end}}
+
+  {{if .ErrorMessage}}<p class="control-notice" role="status">{{.ErrorMessage}}</p>{{end}}
+
+  <form class="search" role="search" action="/models" method="get" data-no-submit>
+    <input type="hidden" name="state" value="{{.ModelState}}">
+    <span class="search-icon" aria-hidden="true">{{icon "icon-search"}}</span>
+    <label class="visually-hidden" for="model-search">Filter models</label>
+    <input class="search-input" id="model-search" type="search" name="q" value="{{.Query}}"
+           placeholder="{{if .ModelCatalog}}Filter by name, ID or capability{{else}}Filter by name, format or quantisation{{end}}"
+           autocomplete="off"
+           hx-get="/partials/models"
+           hx-trigger="input changed delay:250ms, search"
+           hx-include="closest form"
+           hx-target="#models-list"
+           hx-swap="innerHTML">
+    <span class="htmx-indicator search-indicator" id="models-indicator" aria-hidden="true">…</span>
+  </form>
+
+  <div class="list-host" id="models-list">
+    {{if .ModelCatalog}}{{template "model-controls" .}}{{else}}{{template "models-list" .}}{{end}}
+  </div>
+</section>
+
+{{if not .ModelCatalog}}
+<section class="card panel" aria-labelledby="models-note-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="models-note-heading">Model store</h2>
+  </div>
+  <dl class="field-grid">
+    <div class="field">
+      <dt>Store location</dt>
+      <dd>{{if .Sample}}/data/backend/models (sample){{else}}Not reported{{end}}</dd>
+    </div>
+    <div class="field">
+      <dt>Supported format</dt>
+      <dd>{{if .Sample}}GGUF (sample){{else}}Reported per model{{end}}</dd>
+    </div>
+    <div class="field field-wide">
+      <dt>Loading</dt>
+      <dd>Loading a model is a device operation and is deliberately not offered in this prototype. {{if .Sample}}The “Loaded” marker above is sample data.{{else}}The Loaded marker comes from the running-model API.{{end}}</dd>
+    </div>
+  </dl>
+</section>
+{{end}}
+{{end}}

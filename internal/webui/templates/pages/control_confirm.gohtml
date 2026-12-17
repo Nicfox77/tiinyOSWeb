@@ -1,0 +1,21 @@
+{{define "content"}}
+<section class="card panel" aria-labelledby="confirm-heading">
+ <h2 id="confirm-heading" class="section-title">Confirm {{.Action}}</h2>
+ {{if .ModelTargets}}<p>The following loaded models will be unloaded:</p><ul>{{range .ModelTargets}}<li class="exact-id">{{.}}</li>{{end}}</ul>{{else}}<p class="panel-intro">Target: <strong class="exact-id">{{.ControlID}}</strong></p>{{end}}
+ {{if eq .ControlArea "models"}}
+ {{if eq .Action "delete"}}<p>This permanently removes the selected model's downloaded files. A loaded model must be unloaded first. Other models, imports and app data are retained.</p>
+ {{else if eq .Action "cancel-download"}}<p>Cancel the selected model download and remove its downloaded files. This may remove a download that finishes as the cancellation arrives. It does not remove unrelated models or apps.</p>
+ {{else if eq .Action "download"}}<p>Download this model to device storage. Progress continues when you leave the page. It will not be loaded automatically. The catalog may omit the download size, so available space cannot guarantee the model will fit. Review free storage and cancel the download if needed.</p>
+ {{else if or (eq .Action "interrupt") (eq .Action "interrupt-all")}}<p>Interrupt current generation for the selected model, or all models if the target is all. This affects callers using those models. Model files and loaded residency remain.</p>
+ {{else}}<p>Loading reserves NPU residency. Unloading interrupts use of this model. The device may continue working after a timeout. An uncertain outcome blocks new model actions until verified. No operation is retried automatically.</p>{{end}}{{else if eq .Action "prepare"}}<p>Download and prepare firmware <strong>{{.ControlID}}</strong> on the device. Installation is a separate step. Keep the device powered and connected until preparation finishes.</p>{{else if eq .Action "install"}}<p>Install the prepared firmware <strong>{{.ControlID}}</strong>. This interrupts inference and apps, takes the console offline and may reboot the device. Keep it connected to power. The native updater continues independently; reconnect to this site and unlock storage when it returns. Native additions may need checking after a vendor update.</p>{{else}}<p>Ask the device which firmware is available. This check does not prepare or install an update.</p>{{end}}
+ <form action="/controls/action" method="post" class="control-form">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <input type="hidden" name="ticket" value="{{.Confirmation}}">
+  <input type="hidden" name="id" value="{{.ControlID}}">
+  <input type="hidden" name="area" value="{{.ControlArea}}">
+  <input type="hidden" name="action" value="{{.Action}}">
+  <button class="btn btn-primary" type="submit">{{.Action}} · {{.ControlID}}</button>
+  <a class="btn" href="/{{.ControlArea}}">Cancel</a>
+ </form>
+</section>
+{{end}}

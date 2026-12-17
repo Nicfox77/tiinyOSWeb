@@ -1,0 +1,118 @@
+{{define "content"}}
+<section class="card panel" aria-labelledby="apps-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="apps-heading">Installed apps</h2>{{if .Authenticated}}<a class="btn" href="/apps/manage">App setup and maintenance</a>{{end}}
+    {{if .Sample}}<span class="sample-chip">Sample values</span>{{end}}
+  </div>
+  <p class="panel-intro">{{if .Sample}}Services the device would be running. The preview shows a fixed sample set.{{else}}Device service status and resource readings. Approved app controls are below; core services and this console are protected.{{end}}</p>
+
+  <!-- The table keeps its five columns on a wide screen. The narrow screen
+       rules in the stylesheet turn every row into one readable card: the app
+       name and the service identifier on top, the status below, and the
+       ports, CPU and memory as label and value rows. The roles are written
+       out so the table structure survives that change of display, and the
+       per cell labels stay hidden on a wide screen, where the column heading
+       already names the value. -->
+  {{if .Apps}}
+  <div class="table-wrap apps-wrap">
+    <table class="table apps-table" role="table">
+      <caption class="visually-hidden">Installed applications with status, ports and resource use</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">App</th>
+          <th scope="col" role="columnheader">Status</th>
+          <th scope="col" role="columnheader">Ports</th>
+          <th scope="col" role="columnheader">CPU</th>
+          <th scope="col" role="columnheader">Memory</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {{range .Apps}}
+        <tr role="row">
+          <th scope="row" role="rowheader" class="cell-title">
+            <span class="row-title">{{.Name}}</span>
+{{if eq .ID "pocket-audio"}}<a class="link" data-audio-link href="/apps" target="_blank" rel="noopener">Open Audio studio ↗</a>{{end}}
+{{if eq .ID "open-webui"}}<a class="link" data-webui-link href="/apps" target="_blank" rel="noopener">Open WebUI ↗</a>{{end}}
+            <span class="row-meta">{{if .ID}}{{.ID}}{{else}}{{.Image}}{{end}}</span>
+          </th>
+          <td role="cell" class="cell-status">
+            {{if eq .Status "running"}}
+            <span class="pill pill-ok">Running</span>
+            {{else}}
+            <span class="pill pill-muted">{{.Status}}</span>
+            {{end}}
+            {{if .StatusNote}}<span class="cell-note">{{.StatusNote}}</span>{{end}}
+          </td>
+          <td role="cell" class="cell-metric">
+            <span class="cell-label">Ports</span>
+            <span class="cell-value cell-mono">{{.Ports}}</span>
+          </td>
+          <td role="cell" class="cell-metric">
+            <span class="cell-label">CPU</span>
+            <span class="cell-value cell-mono">{{.CPU}}</span>
+          </td>
+          <td role="cell" class="cell-metric">
+            <span class="cell-label">Memory</span>
+            <span class="cell-value cell-mono">{{.Memory}}</span>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty">No app is installed on the device.</p>
+  {{end}}
+</section>
+
+{{if .Gallery}}
+<section class="card panel" aria-labelledby="gallery-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="gallery-heading">App gallery</h2>
+  </div>
+  <p class="panel-intro">Each app is independent. Removal preserves persistent data. Uncertain requests must be resolved by checking status before retrying.</p>
+  {{range .Gallery}}
+  <article class="gallery-item">
+    <h3 class="gallery-name">{{.Name}}</h3>
+    <p class="gallery-summary">{{.Summary}}</p>
+    <div class="gallery-actions">
+      {{if .ManagementURL}}<a class="btn" href="{{.ManagementURL}}">Set up and manage</a>{{else if .Installed}}
+      <a class="btn" href="/apps/confirm?id={{.ID}}&amp;action=start">Start</a>
+      <a class="btn" href="/apps/confirm?id={{.ID}}&amp;action=stop">Stop</a>
+      {{if or (eq .Status "stopped") (eq .Status "exited") (eq .Status "created") (eq .Status "dead")}}<a class="btn btn-danger" href="/apps/confirm?id={{.ID}}&amp;action=remove">Remove service</a>{{else}}<span class="row-meta">Stop before removing</span>{{end}}
+      {{else if .InstallReady}}
+      <a class="btn btn-primary" href="/apps/confirm?id={{.ID}}&amp;action=install">Install</a>
+      {{else}}
+      <span class="pill pill-muted">Setup needed</span>
+      {{end}}
+    </div>
+  </article>
+  {{end}}
+</section>
+{{else if .Sample}}
+<section class="card panel" aria-labelledby="catalogue-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="catalogue-heading">Catalogue</h2>
+  </div>
+  <p class="panel-intro">The device exposes a small catalogue of packaged services. Installing one writes compose state to the device, so the prototype only describes the catalogue instead of offering an install button.</p>
+  <ul class="list" role="list">
+    <li class="list-row catalogue-row">
+      <span class="row-icon" aria-hidden="true">{{icon "icon-grid"}}</span>
+      <span class="row-main">
+        <span class="row-title">Open WebUI</span>
+        <span class="row-meta">Self-hosted chat interface · port 3000</span>
+      </span>
+      <span class="row-side"><span class="pill pill-muted">Not installable here</span></span>
+    </li>
+    <li class="list-row catalogue-row">
+      <span class="row-icon" aria-hidden="true">{{icon "icon-grid"}}</span>
+      <span class="row-main">
+        <span class="row-title">ComfyUI</span>
+        <span class="row-meta">Node based image generation · port 8188</span>
+      </span>
+      <span class="row-side"><span class="pill pill-muted">Not installable here</span></span>
+    </li>
+  </ul>
+</section>
+{{end}}
+{{end}}

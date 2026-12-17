@@ -1,0 +1,12 @@
+{{define "action-result"}}
+<div class="action-result">
+  <span class="action-result-icon" aria-hidden="true">{{icon "icon-info"}}</span>
+  <div class="action-result-body">
+    <p class="action-result-title">{{.Title}}</p>
+    <p class="action-result-text">{{.Body}}</p>
+    {{if .Link}}
+    <a class="link" href="{{.Link}}">{{.LinkText}} {{icon "icon-arrow"}}</a>
+    {{end}}
+  </div>
+</div>
+{{end}}

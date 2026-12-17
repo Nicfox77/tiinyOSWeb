@@ -1,0 +1,104 @@
+:root {
+  color-scheme: light dark;
+  --tint: light-dark(#176755, #8cdec6);
+  --line: color-mix(in srgb, CanvasText 12%, Canvas);
+  --muted: color-mix(in srgb, CanvasText 65%, Canvas);
+}
+body {
+  margin: 0;
+  background: light-dark(#f5f6f4, #131615);
+  color: CanvasText;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+#tour {
+  max-width: 940px;
+  margin: auto;
+  padding: clamp(18px, 5vw, 60px);
+}
+#tour .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+#tour .top strong {
+  letter-spacing: -0.05em;
+  font-size: 21px;
+}
+#tour .top span {
+  color: var(--tint);
+  font-weight: 600;
+  font-size: 13px;
+}
+#tour h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 1.05em 0 0.28em;
+}
+#tour p {
+  max-width: 630px;
+  color: var(--muted);
+  margin: 0 0 32px;
+}
+#tour nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 13px;
+}
+#tour nav button {
+  border: 1px solid var(--line);
+  background: Canvas;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 20px;
+  text-align: left;
+  border-radius: 19px;
+  gap: 7px;
+  font: inherit;
+  cursor: pointer;
+  color: CanvasText;
+  align-content: start;
+}
+#tour nav button:is(:focus-visible, :hover) {
+  border-color: var(--tint);
+  box-shadow: 0 4px 18px #0001;
+}
+#tour nav button strong {
+  grid-column: 1/-1;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  margin-top: 12px;
+}
+#tour nav button small {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-size: 14px;
+}
+#tour nav button span {
+  color: var(--tint);
+  font-weight: 600;
+  font-size: 14px;
+}
+#tour nav button:first-child {
+  background: light-dark(#e1f1ec, #1a342d);
+}
+#tour footer {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 30px;
+}
+#pocket-service header h2:before {
+  content: 'Sample data';
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--tint);
+}
+#pocket-service [role='status'] {
+  color: var(--tint);
+}

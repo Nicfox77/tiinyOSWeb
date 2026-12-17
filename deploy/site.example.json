@@ -1,0 +1,9 @@
+{
+  "usb_address": "172.22.4.1",
+  "hostname": "pocket.example.org",
+  "mesh_address": "100.86.0.8",
+  "mesh_network": "100.86.0.0/16",
+  "guest_address": "10.42.0.1",
+  "guest_network": "10.42.0.0/24",
+  "memory_model": "provider/model"
+}

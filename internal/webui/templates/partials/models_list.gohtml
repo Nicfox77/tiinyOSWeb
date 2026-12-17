@@ -1,0 +1,25 @@
+{{define "models-list"}}
+{{if .Models}}
+<ul class="list" role="list">
+  {{range .Models}}
+  <li class="list-row">
+    <span class="row-icon" aria-hidden="true">{{icon "icon-cube"}}</span>
+    <span class="row-main">
+      <span class="row-title">{{.Name}}</span>
+      <span class="row-meta">{{.Format}} · {{.Quant}} · {{.Size}}</span>
+    </span>
+    <span class="row-side">
+      {{if eq .Status "loaded"}}
+      <span class="pill pill-accent">Loaded</span>
+      {{else}}
+      <span class="pill pill-muted">{{if eq .Status "available"}}Available{{else}}{{.Status}}{{end}}</span>
+      {{end}}
+      <span class="row-meta">{{.Runtime}}</span>
+    </span>
+  </li>
+  {{end}}
+</ul>
+{{else}}
+<p class="empty">No model matches “{{.Query}}”. Clear the filter to see the whole model list.</p>
+{{end}}
+{{end}}

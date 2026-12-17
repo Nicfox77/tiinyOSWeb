@@ -1,0 +1,564 @@
+.product-titlebar
+  button:is([aria-label='Minimize'], [aria-label='Maximize'], [aria-label='Close']) {
+  display: none;
+}
+#pocket-notice {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  z-index: 6000;
+  background: #252629;
+  color: white;
+  border-radius: 16px;
+  padding: 10px 16px;
+  font: 13px/1.4 system-ui;
+  box-shadow: 0 6px 24px #0002;
+}
+@media (max-width: 980px) {
+  .dashboard-body {
+    padding-inline: 12px !important;
+    align-items: stretch !important;
+    overflow: auto !important;
+  }
+  .dashboard-main-area,
+  .dashboard-resource-overview {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .dashboard-resource {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    padding: 10px !important;
+  }
+  .dashboard-resource-heading {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .dashboard-card-head,
+  .dashboard-chart-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dashboard-table {
+    overflow: auto;
+  }
+  .dashboard-card {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .dashboard-resources {
+    gap: 4px !important;
+  }
+  .dashboard-controls {
+    max-width: 100%;
+  }
+  .model-store-header,
+  .model-store-filters {
+    flex-wrap: wrap;
+    height: auto !important;
+    gap: 6px !important;
+  }
+  .model-store,
+  .model-store-list {
+    padding-inline: 8px !important;
+  }
+  .model-store-row {
+    min-width: 0 !important;
+  }
+}
+.pc-hidden {
+  display: none !important;
+}
+#pocket-service {
+  color-scheme: light dark;
+  color: CanvasText;
+  background: Canvas;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(92vw, 580px);
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 0 24px 22px;
+  border: 1px solid color-mix(in srgb, CanvasText 14%, transparent);
+  border-radius: 20px;
+  box-shadow: 0 16px 85px #0003;
+  font: 14px/1.5 var(--ui-font, system-ui);
+  overflow-wrap: anywhere;
+}
+#pocket-service::backdrop {
+  background: #15182154;
+  backdrop-filter: blur(3px);
+}
+#pocket-service header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: Canvas;
+  padding: 14px 0;
+  gap: 8px;
+}
+#pocket-service h2 {
+  font: 600 18px/1.3 var(--ui-font, system-ui);
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+#pocket-service :is(button, a),
+#pocket-attached {
+  display: inline-block;
+  font: 500 13px/1.4 var(--ui-font, system-ui);
+  cursor: pointer;
+  border-radius: 20px;
+  padding: 6px 14px;
+  margin: 4px 5px 4px 0;
+  text-decoration: none;
+  color: CanvasText;
+  background: color-mix(in srgb, CanvasText 6%, Canvas);
+  border: 1px solid transparent;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#pocket-service :is(button, a):hover {
+  border-color: currentColor;
+}
+#pocket-service button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+#pocket-service button.primary {
+  background: CanvasText;
+  color: Canvas;
+}
+#pocket-service :is(input:not([type='checkbox']), textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  background: Canvas;
+  color: CanvasText;
+  font: inherit;
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, CanvasText 24%, Canvas);
+  border-radius: 10px;
+  margin: 14px 0;
+  resize: vertical;
+}
+#pocket-service :is(p, pre) {
+  white-space: pre-wrap;
+  margin: 8px 0 16px;
+  font: inherit;
+  user-select: text;
+}
+#pocket-service p:empty {
+  display: none;
+}
+#pocket-service label {
+  display: block;
+  padding: 9px;
+}
+#pocket-service label input {
+  margin-right: 12px;
+}
+#pocket-service .record {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px;
+}
+#pocket-service small {
+  display: block;
+  opacity: 0.65;
+  margin-top: 6px;
+}
+#pocket-attached {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4900;
+  max-width: 80vw;
+  box-shadow: 0 2px 12px #0002;
+}
+#pocket-my-agents,
+#pocket-saved {
+  font: inherit;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+#pocket-saved {
+  font-size: 13px;
+  white-space: nowrap;
+}
+#pocket-my-agents:hover,
+#pocket-saved:hover {
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  #pocket-saved {
+    display: none;
+  }
+}
+#pocket-service:has(.pc-wide, .pc-panel) {
+  width: min(94vw, 830px);
+  max-height: 90dvh;
+}
+#pocket-service header {
+  z-index: 2;
+}
+#pocket-service .pc-panel iframe {
+  width: 100%;
+  height: 65dvh;
+  border: 0;
+  display: block;
+}
+#pocket-service .pc-group {
+  margin: 12px 0;
+  padding: 16px;
+  background: color-mix(in srgb, CanvasText 4%, Canvas);
+  border-radius: 14px;
+}
+#pocket-service .pc-group h3 {
+  font: 600 14px/1.4 var(--ui-font, system-ui);
+  margin: 0;
+}
+#pocket-service .pc-group p,
+#pocket-service .pc-group small {
+  margin: 5px 0 10px;
+  font-size: 13px;
+}
+#pocket-service .pc-group small {
+  user-select: text;
+}
+#pocket-service .pc-tag {
+  float: right;
+  background: color-mix(in srgb, CanvasText 6%, Canvas);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+#pocket-service meter,
+#pocket-service progress {
+  display: block;
+  width: 100%;
+  height: 13px;
+  accent-color: #36956c;
+  margin: 10px 0;
+}
+#pocket-service select {
+  font: inherit;
+  padding: 9px;
+  border-radius: 10px;
+  color: CanvasText;
+  background: Canvas;
+  margin-right: 10px;
+}
+#pocket-service summary,
+.model-store-row {
+  cursor: pointer;
+}
+.pc-store-tool {
+  margin: 0;
+  padding: 0 13px;
+  height: 28px;
+  flex: none;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 0;
+  border-radius: 12px;
+  color: inherit;
+  cursor: pointer;
+  font: 500 13px/1.4 var(--ui-font, system-ui);
+}
+.product-settings-row[hidden] {
+  display: none !important;
+}
+.pc-env-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+}
+.pc-model-button {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  min-width: 74px !important;
+}
+#pocket-service .pc-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, CanvasText 12%, transparent);
+  padding: 8px 0;
+}
+#pocket-service .pc-file span {
+  flex: 1;
+  min-width: 110px;
+  user-select: text;
+}
+#pocket-service .pc-file small {
+  margin: 0;
+}
+#pocket-service .pc-group a[href^='/desktop/terminal'] {
+  background: CanvasText;
+  color: Canvas;
+}
+.workspace-content:has(> #pc-bank):not(:has(> #pocket-service[open])) > :not(#pc-bank) {
+  display: none !important;
+}
+#pc-bank {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  width: 100%;
+  height: 100%;
+}
+#pc-bank > [role='status'] {
+  text-align: center;
+  margin: 0;
+  padding-top: 20vh;
+  opacity: 0.7;
+}
+#pc-bank iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+#pc-bank > div {
+  max-width: 640px;
+  margin: 8vh auto;
+  padding: 24px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#pc-bank :is(button, input) {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 4px;
+  font: inherit;
+}
+#pc-bank button {
+  cursor: pointer;
+}
+#pc-bank input {
+  display: block;
+  width: calc(100% - 8px);
+}
+#pocket-service .pc-group code {
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+#pocket-service .pc-group strong {
+  margin-right: 12px;
+  overflow-wrap: anywhere;
+}
+
+#pocket-service .pc-group details {
+  margin-top: 14px;
+}
+#pocket-service .pc-group p {
+  overflow-wrap: anywhere;
+}
+#pocket-service .pc-login {
+  font-weight: 600;
+}
+.pc-signout .ui-settings-title-text {
+  color: #ce4848;
+}
+#pocket-service .pc-limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 10px;
+  margin-block: 12px;
+}
+#pocket-service .pc-limits label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  margin: 0;
+}
+#pocket-service .pc-limits select {
+  width: 100%;
+  margin: 0;
+}
+#pocket-service .pc-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+#pocket-service .pc-history {
+  display: flex;
+  align-items: end;
+  height: 54px;
+  overflow: hidden;
+}
+#pocket-service .pc-history progress {
+  margin: 0;
+  width: 2%;
+  height: 50px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: #429782;
+  min-width: 2px;
+}
+#pc-observe {
+  position: fixed;
+  z-index: 100;
+  right: 14px;
+  bottom: 12px;
+  border-radius: 16px;
+  background: #153e35;
+  color: white;
+  padding: 8px 14px;
+  font: 600 13px/1.4 system-ui;
+  cursor: pointer;
+}
+
+/* Use the active renderer palette even when it differs from the OS theme. */
+.agent-store-header .pc-store-tool {
+  margin-inline-start: auto;
+}
+.pc-store-tool:hover,
+#pc-environments:hover {
+  background: var(--ui-hover);
+}
+.pc-store-tool[aria-pressed='true'],
+#pc-environments[aria-pressed='true'] {
+  background: var(--ui-raised, Canvas);
+  box-shadow: 0 1px 4px #0002;
+}
+.workspace-content:has(> #pocket-service[open]) > :not(#pocket-service),
+.model-store:has(> #pocket-service[open]) > .model-store-list-host {
+  display: none !important;
+}
+#pocket-service[data-workspace] {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: 100%;
+  margin: 0;
+  padding: 0 clamp(16px, 4vw, 40px) 32px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ui-page, Canvas);
+  color: var(--ui-text, CanvasText);
+}
+#pocket-service[data-workspace] header {
+  background: var(--ui-page, Canvas);
+}
+#pocket-service .pc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+#pocket-service .pc-filters button {
+  margin: 0;
+}
+#pocket-service .pc-model-list .pc-group {
+  background: transparent;
+  padding: 16px 0;
+  margin: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--ui-border, color-mix(in srgb, CanvasText 10%, Canvas));
+}
+#pocket-service .pc-model-list p {
+  color: var(--ui-secondary, CanvasText);
+}
+#pocket-service .pc-create {
+  margin: 18px 0;
+}
+#pocket-service .pc-create summary {
+  font-weight: 600;
+  padding: 10px 0;
+}
+#pocket-service select {
+  max-width: 100%;
+  border: 1px solid color-mix(in srgb, CanvasText 16%, Canvas);
+}
+@media (max-width: 980px) {
+  .model-store-filter-row {
+    padding-inline: 8px !important;
+    flex-wrap: wrap;
+    gap: 6px !important;
+    height: auto !important;
+  }
+}
+#pocket-service[data-theme='light'],
+.tiiny-theme[data-theme='light'] #pocket-service {
+  color-scheme: light;
+}
+#pocket-service[data-theme='dark'],
+.tiiny-theme[data-theme='dark'] #pocket-service {
+  color-scheme: dark;
+}
+.model-store:has(> #pocket-service[open])
+  .model-store-filter-row
+  > :is(.model-store-filters, .ui-tooltip-trigger) {
+  display: none;
+}
+.model-store:has(> #pocket-service[open]) .model-store-tabs [data-segment-thumb] {
+  visibility: hidden;
+}
+#pocket-service .pc-model-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#pocket-service .pc-model-actions .pc-tag {
+  background: none;
+  color: var(--ui-secondary, CanvasText);
+}
+#pocket-service .pc-model-list .pc-group {
+  display: flow-root;
+}
+@media (min-width: 800px) {
+  #pocket-service .pc-model-actions {
+    float: right;
+    justify-content: flex-end;
+    max-width: 55%;
+  }
+}
+@media (max-width: 650px) {
+  .workspace-body:has(#pocket-service[data-workspace][open]) > .workspace-sidebar {
+    display: none;
+  }
+  .workspace-body:has(#pocket-service[data-workspace][open]) > .workspace-content {
+    min-width: 0;
+  }
+  #pocket-service[data-workspace] header {
+    flex-wrap: wrap;
+  }
+  #pocket-service[data-workspace] header button {
+    white-space: nowrap;
+  }
+}
+
+.pc-group .pc-access-line {display:flex;align-items:center;gap:10px;padding:9px 0;}
+.pc-group .pc-access-line input {width:18px;height:18px;flex:none;accent-color:currentColor;}
+.pc-group .pc-fingerprint {display:block;overflow-wrap:anywhere;font-size:12px;line-height:1.6;}
+.pc-group .pc-access-qr {display:block;max-width:100%;height:auto;margin-top:12px;border-radius:8px;}

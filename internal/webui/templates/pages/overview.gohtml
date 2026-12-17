@@ -1,0 +1,141 @@
+{{define "content"}}
+<div class="overview-top">
+  <section class="hero card" aria-labelledby="device-heading">
+    <div class="hero-art" aria-hidden="true">
+      {{icon "device-art"}}
+    </div>
+    <div class="hero-head">
+      <p class="eyebrow">Device</p>
+      <h2 class="hero-title" id="device-heading">
+        <span>{{.Snapshot.Device.Name}}</span>
+        {{if eq .Snapshot.Device.Status "online"}}<span class="pill pill-ok">Online</span>{{else}}<span class="pill pill-muted">{{.Snapshot.Device.Status}}</span>{{end}}
+      </h2>
+      <p class="hero-sub">{{.Snapshot.Device.Product}}</p>
+    </div>
+    <dl class="hero-facts">
+      <div class="fact">
+        <dt>IP address</dt>
+        <dd>{{.Snapshot.Device.IPAddress}}</dd>
+      </div>
+      <div class="fact">
+        <dt>Uptime</dt>
+        <dd>{{.Snapshot.Device.Uptime}}</dd>
+      </div>
+      <div class="fact">
+        <dt>Hostname</dt>
+        <dd>{{.Snapshot.Device.Hostname}}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <details class="card device-panel" id="device-panel" open>
+    <summary class="panel-head device-panel-head">
+      <h2 class="section-title" id="device-info-heading">Device info</h2>
+      <span class="device-panel-meta">
+        {{if .Sample}}<span class="sample-chip">Sample values</span>{{end}}
+        <span class="disclosure-toggle" aria-hidden="true">{{icon "icon-chevron"}}</span>
+      </span>
+    </summary>
+    <dl class="field-grid">
+      {{range .DeviceFields}}
+      <div class="field{{if .Wide}} field-wide{{end}}">
+        <dt>{{.Label}}</dt>
+        <dd>{{.Value}}</dd>
+      </div>
+      {{end}}
+    </dl>
+    <p class="device-panel-foot">
+      <a class="link" href="/settings">Full device details {{icon "icon-arrow"}}</a>
+    </p>
+  </details>
+
+  <section class="section overview-stats" aria-labelledby="summary-heading">
+    <h2 class="section-title" id="summary-heading">At a glance</h2>
+    <div class="stat-grid">
+      {{range .Stats}}
+      <div class="card stat">
+        <span class="stat-icon stat-{{.Tone}}" aria-hidden="true">{{icon .Icon}}</span>
+        <div class="stat-body">
+          <p class="stat-label">{{.Label}}</p>
+          <p class="stat-value">{{.Value}}</p>
+          <p class="stat-detail">{{.Detail}}</p>
+        </div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+</div>
+
+<section class="section" aria-labelledby="actions-heading">
+  <h2 class="section-title" id="actions-heading">Quick actions</h2>
+  <div class="action-grid">
+    {{range .Actions}}
+    {{if and .Href (eq .ID "check-updates")}}<form action="/firmware/check" method="post"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="action" type="submit">{{else if .Href}}<a class="action" href="{{.Href}}">{{else}}<button class="action" type="button"
+            hx-post="/partials/action"
+            hx-vals='{"action": "{{.ID}}", "csrf": "{{$.CSRF}}"}'
+            hx-target="#action-result"
+            hx-swap="innerHTML">{{end}}
+      <span class="action-icon" aria-hidden="true">{{icon .Icon}}</span>
+      <span class="action-title">{{.Title}}</span>
+      <span class="action-desc">{{.Description}}</span>
+    {{if and .Href (eq .ID "check-updates")}}</button></form>{{else if .Href}}</a>{{else}}</button>{{end}}
+    {{end}}
+  </div>
+  <div class="action-result-slot" id="action-result" aria-live="polite">
+    <p class="action-hint">{{if .Sample}}No device is connected, so these actions report what they would do instead of changing anything.{{else}}Choose an action to see the available controls.{{end}}</p>
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="card panel" aria-labelledby="recent-models-heading">
+    <div class="panel-head">
+      <h2 class="section-title" id="recent-models-heading">Recent models</h2>
+      <a class="link" href="/models">All models {{icon "icon-arrow"}}</a>
+    </div>
+    <ul class="list" role="list">
+      {{range .RecentModels}}
+      <li class="list-row">
+        <span class="row-icon" aria-hidden="true">{{icon "icon-cube"}}</span>
+        <span class="row-main">
+          <span class="row-title">{{.Name}}</span>
+          <span class="row-meta">{{.Format}} · {{.Quant}} · {{.Size}} · {{.Modified}}</span>
+        </span>
+        <span class="row-side">
+          {{if eq .Status "loaded"}}
+          <span class="pill pill-accent">Loaded</span>
+          {{else}}
+          <span class="pill pill-muted">{{if eq .Status "available"}}Available{{else}}{{.Status}}{{end}}</span>
+          {{end}}
+        </span>
+      </li>
+      {{end}}
+    </ul>
+  </section>
+
+  <section class="card panel" aria-labelledby="installed-apps-heading">
+    <div class="panel-head">
+      <h2 class="section-title" id="installed-apps-heading">Installed apps</h2>
+      <a class="link" href="/apps">All apps {{icon "icon-arrow"}}</a>
+    </div>
+    <ul class="list" role="list">
+      {{range .InstalledApps}}
+      <li class="list-row">
+        <span class="row-icon" aria-hidden="true">{{icon "icon-grid"}}</span>
+        <span class="row-main">
+          <span class="row-title">{{.Name}}</span>
+          <span class="row-meta">{{.Version}} · port {{.Ports}}</span>
+        </span>
+        <span class="row-side">
+          {{if eq .Status "running"}}
+          <span class="pill pill-ok">Running</span>
+          {{else}}
+          <span class="pill pill-muted">{{.Status}}</span>
+          {{end}}
+        </span>
+      </li>
+      {{end}}
+    </ul>
+  </section>
+</div>
+
+{{end}}

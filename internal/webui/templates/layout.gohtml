@@ -1,0 +1,136 @@
+{{define "layout"}}<!doctype html>
+<html lang="en"{{if .DesktopEnabled}} data-desktop-enabled{{end}}{{if .ModelStoreEnabled}} data-tiinyos{{end}} class="no-js" data-theme-pref="{{.ThemePref}}"{{if .ThemeAttr}} data-theme="{{.ThemeAttr}}"{{end}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · {{if .ModelStoreEnabled}}TiinyOS{{else}}Pocket Console{{end}}</title>
+<meta name="description" content="Pocket Console — single-device management UI for Tiiny Pocket.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<!-- HTMX configuration, read by the library before it starts.
+     includeIndicatorStyles:false stops HTMX from injecting an inline
+     <style> element for its request indicator: that injection would be
+     blocked by the style-src 'self' policy, and the indicator rules are
+     served from the stylesheet instead. The policy stays strict and needs
+     no 'unsafe-inline' or style nonce. -->
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/app.css">
+<script nonce="{{.Nonce}}">
+/* Theme bootstrap: runs before first paint so the page never flashes the
+   wrong palette. The stored preference wins, then the cookie, then the
+   operating system preference. */
+(function () {
+  var root = document.documentElement;
+  if (self !== top) root.setAttribute("data-panel", "");
+  try {
+    if (root.hasAttribute('data-desktop-enabled') && location.pathname === '/' && !location.search && !location.hash && localStorage.getItem('pc-layout') !== 'classic') location.replace('/desktop/');
+    if (localStorage.getItem('pc-layout') === 'classic') root.removeAttribute('data-tiinyos');
+  } catch (e) {}
+  var pref = null;
+  try { pref = window.localStorage.getItem("pocket-console.theme"); } catch (e) { pref = null; }
+  if (pref !== "light" && pref !== "dark" && pref !== "system") {
+    pref = root.getAttribute("data-theme-pref") || "system";
+  }
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var effective = pref === "system" ? (dark ? "dark" : "light") : pref;
+  root.setAttribute("data-theme-pref", pref);
+  root.setAttribute("data-theme", effective);
+  root.classList.remove("no-js");
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Console sections">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">{{icon "icon-device"}}</span>
+      <span class="brand-text">
+        <strong class="brand-name">{{if .ModelStoreEnabled}}<span class="os-brand">TiinyOS</span><span class="classic-brand">Pocket Console</span>{{else}}Pocket Console{{end}}</strong>
+        <span class="brand-sub">Tiiny Pocket</span>
+      </span>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <ul class="nav-list">
+        <li>
+          <a class="nav-link" href="/"{{if eq .ActiveNav "overview"}} aria-current="page"{{end}}>
+            {{icon "icon-overview"}}<span class="nav-label">Overview</span>
+          </a>
+        </li>
+        <li>
+          {{if .ModelStoreEnabled}}<a class="nav-link os-brand" href="/models/store/" target="_self">{{icon "icon-cube"}}<span class="nav-label">Models</span></a>{{end}}
+          <a class="nav-link{{if .ModelStoreEnabled}} classic-brand{{end}}" href="/models"{{if eq .ActiveNav "models"}} aria-current="page"{{end}}>
+            {{icon "icon-cube"}}<span class="nav-label">Models</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="/apps"{{if eq .ActiveNav "apps"}} aria-current="page"{{end}}>
+            {{icon "icon-grid"}}<span class="nav-label">Apps</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="/network"{{if eq .ActiveNav "network"}} aria-current="page"{{end}}>
+            {{icon "icon-network"}}<span class="nav-label">Network</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="/settings"{{if eq .ActiveNav "settings"}} aria-current="page"{{end}}>
+            {{icon "icon-settings"}}<span class="nav-label">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-foot">
+      {{if .DesktopEnabled}}<a class="btn" href="/desktop/" target="_self">Open TiinyOS</a>{{end}}
+      {{if .ModelStoreEnabled}}<a href="/models" class="link os-brand">Model controls</a>
+      <button class="btn" type="button" id="layout-choice"><span class="os-brand">Classic console</span><span class="classic-brand">Use TiinyOS</span></button>{{end}}
+      <p class="build-line"><span class="build-dot" aria-hidden="true"></span>{{if .Sample}}Preview build{{else}}Device console{{end}}</p>
+      <p class="build-source">{{.SourceLabel}}</p>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="app-header">
+      <button class="icon-button nav-toggle" type="button" aria-expanded="false" aria-controls="sidebar">
+        <span class="visually-hidden">Open navigation</span>
+        {{icon "icon-menu"}}
+      </button>
+      <h1 class="app-title">{{.Title}}</h1><span id="navigation-status" class="navigation-status" role="status" aria-live="polite"></span>
+      <div class="header-tools">
+        {{if .Sample}}<span class="sample-chip" title="This build renders sample data only">Sample</span>{{else}}<span class="pill pill-ok">Live</span>{{end}}
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button">
+          <span class="visually-hidden" data-theme-label>Switch theme</span>
+          {{icon "icon-sun"}}{{icon "icon-moon"}}
+        </button>
+      </div>
+{{if .Authenticated}}<form action="/logout" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn" type="submit">Log out</button></form>{{end}}
+    </header>
+
+    <main class="content" id="main" tabindex="-1">
+      {{if .Observe}}<p role="status">Read-only preview · Device changes are disabled.</p>{{end}}
+      {{if .Sample}}<p class="preview-banner" role="note">
+        {{icon "icon-info"}}
+        {{if .Sample}}<span><strong>Preview build.</strong> Every value below is sample data. No Tiiny Pocket is connected and no device action is performed.</span>{{else}}<span>Live device readings. Unreported metrics stay unavailable.</span>{{end}}
+      </p>{{end}}
+      {{template "content" .}}
+    </main>
+
+    <footer class="app-footer">
+      <p>Pocket Console · {{.Build.Mode}} v{{.Build.Version}}{{if .Sample}} · sample data only{{end}}</p>
+    </footer>
+  </div>
+</div>
+
+<div class="scrim" hidden data-scrim></div>
+<dialog id="operation-dialog" class="operation-dialog" aria-label="Review operation"></dialog>
+
+<script src="/static/js/htmx.min.js" defer></script>
+<script src="/static/js/app.js" defer></script>
+<script type="module" src="/static/js/imports.js"></script>
+<script src="/static/js/benchmarks.js" defer></script>
+</body>
+</html>{{end}}

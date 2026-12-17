@@ -1,0 +1,14 @@
+[
+  {
+    "id": "example-chat",
+    "name": "Example Chat",
+    "status": "running",
+    "description": "An example app service."
+  },
+  {
+    "id": "example-vpn",
+    "name": "Example VPN",
+    "status": "stopped",
+    "description": ""
+  }
+]

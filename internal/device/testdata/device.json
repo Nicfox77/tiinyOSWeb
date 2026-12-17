@@ -1,0 +1,40 @@
+{
+  "schema_version": "1",
+  "device_name": "example-pocket",
+  "device_id": "example0000000000000000000000000001",
+  "serial_number": "EXAMPLE0000000001",
+  "hostname": "examplehost",
+  "transport": ["lan", "usb"],
+  "service": {
+    "instance_name": "example-pocket",
+    "dns_sd": "_gadget._tcp",
+    "http_port": 39218,
+    "http_path": "/device.json",
+    "udp_discovery_port": 39217
+  },
+  "backend": {
+    "scheme": "http",
+    "port": 0,
+    "path": "/"
+  },
+  "usb": {
+    "interface": "usb0",
+    "active": 1,
+    "network": "192.0.2.0/30",
+    "device_ip": "192.0.2.1",
+    "host_ip": "192.0.2.2",
+    "sn_derived_link_local_ipv6": "fe80::1",
+    "link_local_ipv6": "fe80::1",
+    "ipv6_addresses": ["fe80::1"],
+    "device_mac": "02:00:00:00:00:01",
+    "host_mac": "02:00:00:00:00:02"
+  },
+  "ipv4_addresses": [
+    {"interface": "usb0", "address": "192.0.2.1"},
+    {"interface": "wlan0", "address": "198.51.100.1"}
+  ],
+  "ipv6_addresses": [
+    {"interface": "usb0", "address": "fe80::1", "scope": "link"},
+    {"interface": "wlan0", "address": "2001:db8:1::1", "scope": "global"}
+  ]
+}

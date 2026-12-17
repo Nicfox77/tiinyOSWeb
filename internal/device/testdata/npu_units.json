@@ -1,0 +1,13 @@
+{
+  "npu_total": 100,
+  "npu_used": 20,
+  "npu_available": 80,
+  "models": [
+    {
+      "model_id": "example-org/Example-Chat-8B",
+      "npu_usage": 20,
+      "status": "running",
+      "instance_id": "example-instance-0001"
+    }
+  ]
+}

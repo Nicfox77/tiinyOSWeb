@@ -1,0 +1,71 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "name": "Example-Chat-8B",
+      "fullname": "example-org/Example-Chat-8B",
+      "size": 16000000000,
+      "toolkit_size": 0,
+      "runtime_size": 0,
+      "total_size": 16000000000,
+      "params": "8B",
+      "type": "Text Generation",
+      "id": "example-org/Example-Chat-8B",
+      "capabilities": ["main"],
+      "model_id": "example-org/Example-Chat-8B",
+      "display_name": "Example-Chat-8B",
+      "hf_repo_id": "example-org/Example-Chat-8B",
+      "object": "model",
+      "created": 0,
+      "owned_by": "Model store",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "progress": 100.0,
+      "input": "Text",
+      "output": "Text",
+      "desc": "An example chat model, 8B parameters, 20 NPU units on this device.",
+      "thinking": {
+        "supported": true,
+        "toggleable": true,
+        "enabled_by_default": false,
+        "levels": [],
+        "default_level": null
+      },
+      "reasoning_levels": [],
+      "npu_usage": 20
+    },
+    {
+      "name": "Example-Embedding-0.6B",
+      "fullname": "example-org/Example-Embedding-0.6B",
+      "size": 1200000000,
+      "toolkit_size": 0,
+      "runtime_size": 0,
+      "total_size": 1200000000,
+      "params": "0.6B",
+      "type": "Text Embedding",
+      "id": "example-org/Example-Embedding-0.6B",
+      "capabilities": ["embedding"],
+      "model_id": "example-org/Example-Embedding-0.6B",
+      "display_name": "Example-Embedding-0.6B",
+      "hf_repo_id": "example-org/Example-Embedding-0.6B",
+      "object": "model",
+      "created": 0,
+      "owned_by": "Model store",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "progress": 100.0,
+      "input": "Text",
+      "output": "Text",
+      "desc": "An example embedding model, 0.6B parameters, 1 NPU unit on this device.",
+      "thinking": {
+        "supported": false,
+        "toggleable": false,
+        "enabled_by_default": false,
+        "levels": [],
+        "default_level": null
+      },
+      "reasoning_levels": [],
+      "npu_usage": 1
+    }
+  ]
+}

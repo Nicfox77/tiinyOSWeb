@@ -1,0 +1,20 @@
+tiinyOSWeb
+Copyright 2026 tiinyOSWeb contributors
+
+Original project code is licensed under the Apache License, Version 2.0.
+This grant excludes the proprietary TiinyOS interface archive, any code
+derived from the vendor application, third-party artwork and separately
+licensed dependencies. Their respective owners retain their rights.
+TiinyOS and related marks belong to their respective owners. This is an
+independent project.
+
+The bundled edition adapts TiinyOS 1.1.1 for browser use. The adaptation
+replaces the Electron bridge and selects calendar and statistics functions.
+See deploy/assets/NOTICE.md for the scope of the vendor materials.
+
+The following components carry their own notices.
+- QRCode for JavaScript in web/static/js/QR-LICENSE.txt
+- htmx in web/static/js/HTMX-LICENSE.txt
+- noble-hashes in web/static/js/noble-hashes/LICENSE
+- xterm.js in web/static/xterm/LICENSE
+- xterm fit addon in web/static/xterm/FIT-LICENSE

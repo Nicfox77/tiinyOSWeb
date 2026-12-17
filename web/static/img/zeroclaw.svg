@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#191925"/>
+  <g fill="#ff6651">
+    <path d="M19 25h26v4h4v14h-6v4H21v-4h-6V29h4z"/>
+    <path id="claw" d="M7 16h5v6h5v-6h4v11h-4v6H9v-5H5v-8h2zm1 20h8v5h-5v5H6v-8h2zm6 9h7v4h-4v4h-5v-6h2z"/>
+    <use href="#claw" transform="translate(64) scale(-1 1)"/>
+  </g>
+  <path fill="#ff9274" d="M20 25h24v4H20z"/>
+  <path fill="#191925" d="M22 32h5v7h-5zm15 0h5v7h-5z"/>
+  <path fill="#fff" d="M22 32h3v3h-3zm15 0h3v3h-3z"/>
+</svg>

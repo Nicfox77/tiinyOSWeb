@@ -1,0 +1,125 @@
+{{define "content"}}
+<p><a href="/maintenance/" data-full-navigation>Maintenance and recovery →</a></p>
+<section class="card panel" aria-labelledby="appearance-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="appearance-heading">Appearance</h2>
+  </div>
+  <p class="panel-intro">The console starts from your operating system light or dark preference. An explicit choice is remembered in this browser and applies to every page.</p>
+
+  <form class="theme-form" action="/settings" method="get" data-no-submit>
+    <fieldset class="theme-group">
+      <legend class="visually-hidden">Theme preference</legend>
+      {{range .ThemeOptions}}
+      <label class="theme-choice">
+        <input type="radio" name="theme" value="{{.ID}}">
+        <span class="theme-choice-body">
+          <span class="theme-choice-head">
+            <span class="theme-choice-icon" aria-hidden="true">{{icon .Icon}}</span>
+            <span class="theme-choice-label">{{.Label}}</span>
+          </span>
+          <span class="theme-choice-desc">{{.Description}}</span>
+        </span>
+      </label>
+      {{end}}
+    </fieldset>
+    <noscript>
+      <button class="btn" type="submit">Save theme</button>
+    </noscript>
+  </form>
+</section>
+
+<section class="card panel" aria-labelledby="identity-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="identity-heading">Device identity</h2>
+    {{if .Sample}}<span class="sample-chip">Sample values</span>{{end}}
+  </div>
+  <p class="panel-intro">Device identity and firmware. Account display name is managed separately.</p>
+  <dl class="field-grid">
+    <div class="field">
+      <dt>Device name</dt>
+      <dd>{{.Snapshot.Device.Name}}</dd>
+    </div>
+    <div class="field">
+      <dt>Product</dt>
+      <dd>{{.Snapshot.Device.Product}}</dd>
+    </div>
+    <div class="field">
+      <dt>Serial</dt>
+      <dd>{{.Snapshot.Device.Serial}}</dd>
+    </div>
+    <div class="field">
+      <dt>Operating system</dt>
+      <dd>{{.Snapshot.Device.OS}}</dd>
+    </div>
+    <div class="field">
+      <dt>Architecture</dt>
+      <dd>{{.Snapshot.Device.Architecture}}</dd>
+    </div>
+    <div class="field">
+      <dt>Firmware</dt>
+      <dd>{{.Snapshot.Device.Firmware}}</dd>
+    </div>
+    <div class="field">
+      <dt>Storage used</dt>
+      <dd>{{.Snapshot.Device.StorageUsed}} of {{.Snapshot.Device.StorageTotal}}</dd>
+    </div>
+    <div class="field">
+      <dt>Memory used</dt>
+      <dd>{{.Snapshot.Device.MemoryUsed}} of {{.Snapshot.Device.MemoryTotal}}</dd>
+    </div>
+  </dl>
+</section>
+
+{{if .DeviceSettings}}
+<section class="card panel"><h2 class="section-title">Access and administration</h2><a class="btn" href="/settings/access">Console access and API</a><a class="btn" href="/settings/account">Device account</a><a class="btn" href="/network/wifi">Wi-Fi setup</a></section>
+<section class="card panel" aria-labelledby="firmware-heading">
+ <h2 class="section-title" id="firmware-heading">Firmware</h2>
+ <dl class="field-grid">{{range .DeviceSettings.Firmware}}<div class="field"><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>
+ {{if .ErrorMessage}}<p class="control-notice" role="status">{{.ErrorMessage}}</p>{{end}}
+ {{if .DeviceSettings.Message}}<p class="control-notice" role="status">{{.DeviceSettings.Message}}</p>{{end}}
+ <form method="post" action="/firmware/check"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn" type="submit">Check for updates</button></form>
+ {{with .DeviceSettings.Update}}
+ <div id="firmware-monitor" data-watch="{{if or .Active .Pending}}true{{else}}false{{end}}" data-state="{{.State}}">
+ <p id="firmware-progress" role="status">{{.State}} · {{printf "%.0f" .Progress}}% · {{.Step}}</p>
+ {{if .Message}}<p>{{.Message}}</p>{{end}}
+ {{if .Notes}}<details><summary>Release notes for {{.Available}}</summary><p class="release-notes">{{.Notes}}</p></details>{{end}}
+ {{if and .CanPrepare .Eligible}}<p>Choose one version to download. Installation requires a separate review and can restart the Pocket.</p>
+ <div class="firmware-options">{{range .Eligible}}<a class="btn" href="/controls/confirm?area=settings&amp;id={{.}}&amp;action=prepare">Download {{.}}</a>{{end}}</div>
+ {{else if .CanPrepare}}<a class="btn btn-primary" href="/controls/confirm?area=settings&amp;id={{.Available}}&amp;action=prepare">{{if eq .State "paused"}}Resume download{{else}}Download update{{end}} {{.Available}}</a>{{end}}
+ {{if .CanInstall}}<a class="btn btn-danger" href="/controls/confirm?area=settings&amp;id={{.Prepared}}&amp;action=install">Install prepared update {{.Prepared}}</a>{{end}}
+ {{if and .Reachable (not .UpdateAvailable)}}<p>Your device is up to date.</p>{{end}}
+ <p class="panel-intro">The device handles the update independently. Installation can restart the device and interrupt this console. Keep power connected. After restart, return here to unlock storage and check the installed version.</p>
+ <a class="link" href="/">Reconnect / unlock device</a>
+ </div>
+ {{end}}
+</section>
+<section class="card panel" aria-labelledby="account-heading">
+ <h2 class="section-title" id="account-heading">Device account</h2>
+ <dl class="field-grid">{{range .DeviceSettings.Account}}<div class="field"><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>
+ <a class="btn" href="/settings/account">Manage device account</a>
+</section>
+{{end}}
+<section class="card panel" aria-labelledby="build-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="build-heading">This build</h2>
+  </div>
+  <dl class="field-grid">
+    <div class="field">
+      <dt>Version</dt>
+      <dd>{{.Build.Version}}</dd>
+    </div>
+    <div class="field">
+      <dt>Mode</dt>
+      <dd>{{.Build.Mode}}</dd>
+    </div>
+    <div class="field field-wide">
+      <dt>Data source</dt>
+      <dd>{{.SourceLabel}}</dd>
+    </div>
+    <div class="field field-wide">
+      <dt>Available controls</dt>
+      <dd>{{if .Sample}}Sample preview with simulated values.{{else}}Live device metrics, model catalog, device settings and authenticated app controls.{{end}} Models and routine administration have dedicated pages. Firmware download and installation require separate confirmations.</dd>
+    </div>
+  </dl>
+</section>
+{{end}}

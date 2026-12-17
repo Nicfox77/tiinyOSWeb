@@ -1,0 +1,26 @@
+Third party asset: htmx
+======================
+
+File:      htmx.min.js
+Version:   2.0.4
+Source:    https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js
+Copyright: Big Sky Software (htmx is by Big Sky Software, with contributors)
+License:   Zero-Clause BSD (see below)
+
+Why it is bundled: the console serves htmx from its own origin so the page
+works offline and never reaches a CDN. No htmx source was modified; the
+minified distribution is used as published.
+
+Zero-Clause BSD
+===============
+
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
+WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
+FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
+DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER
+IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING
+OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

@@ -1,0 +1,16 @@
+[
+  {
+    "service_id": "open-webui",
+    "status": "running",
+    "total_memory_usage_bytes": 104857600,
+    "total_memory_limit_bytes": 2147483648,
+    "total_cpu_percent": 1.5
+  },
+  {
+    "service_id": "tailscale",
+    "status": "stopped",
+    "total_memory_usage_bytes": 0,
+    "total_memory_limit_bytes": 1073741824,
+    "total_cpu_percent": 0
+  }
+]

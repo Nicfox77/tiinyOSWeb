@@ -1,0 +1,33 @@
+{{define "benchmark-results"}}
+<div data-benchmark-active="{{.BenchmarkActive}}">
+ {{if .BenchmarkActive}}
+ <div class="benchmark-progress" role="status"><strong>Benchmark in progress</strong><p>Requests already sent are allowed to finish. Stopping skips the remaining work; it does not cancel native inference.</p>
+ <form action="/benchmarks/stop" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="id" value="{{.BenchmarkActive}}"><button class="btn" type="submit">Stop after current requests</button></form></div>
+ {{end}}
+ {{if .BenchmarkHistory}}
+ <h3>Saved runs</h3>
+ <form method="get" action="/models/benchmarks" class="benchmark-compare">
+ <label>View run<select name="run">{{range .BenchmarkHistory}}<option value="{{.ID}}"{{if $.BenchmarkRuns}}{{if eq .ID (index $.BenchmarkRuns 0).ID}} selected{{end}}{{end}}>{{.Spec.Label}} · {{.Spec.Model}} · {{.Started.Format "Jan 02 15:04:05 UTC"}} · {{.State}}</option>{{end}}</select></label>
+ <label>Compare with<select name="compare"><option value="">No comparison</option>{{range .BenchmarkHistory}}<option value="{{.ID}}"{{if eq (len $.BenchmarkRuns) 2}}{{if eq .ID (index $.BenchmarkRuns 1).ID}} selected{{end}}{{end}}>{{.Spec.Label}} · {{.Spec.Model}} · {{.Started.Format "Jan 02 15:04:05 UTC"}}</option>{{end}}</select></label>
+ <button class="btn" type="submit">View results</button></form>
+ <div class="benchmark-comparison">
+ {{range .BenchmarkRuns}}
+ <article class="benchmark-run" aria-labelledby="run-{{.ID}}">
+  <h3 id="run-{{.ID}}">{{.Spec.Label}}</h3><p><strong data-benchmark-run-state>{{.State}}</strong> · {{.Spec.Preset}} · {{.Started.Format "2006-01-02 15:04:05 UTC"}}</p>
+  <p class="benchmark-model">{{.Spec.Model}}</p>
+  {{range .Samples}}{{if eq .Test "sustained"}}{{if not .Error}}<p><strong>{{benchmarkNumber .Metrics.DecodeTPS}} tok/s decode</strong> · {{benchmarkNumber .Metrics.OutputTokens}} output tokens · {{benchmarkNumber .Metrics.WallSeconds}} s wall time</p>{{end}}{{end}}{{end}}
+  {{if .Message}}<p class="control-notice">{{.Message}}</p>{{end}}
+  <p><a class="btn" href="/benchmarks/results/{{.ID}}" download>Download JSON</a></p>
+  {{$run:=.}}{{if .Context}}<details id="context-{{.ID}}"><summary>Device context before / after</summary><dl class="field-grid">{{range $key,$value:=.Context}}<div class="field"><dt>{{$key}}</dt><dd>{{$value}} / {{with index $run.After $key}}{{.}}{{else}}—{{end}}</dd></div>{{end}}</dl></details>{{end}}
+  <details id="log-{{.ID}}"><summary>Progress log</summary>{{range .Log}}<p>{{.}}</p>{{end}}</details>
+  <div class="benchmark-table-wrap"><table class="benchmark-table"><caption>Request measurements</caption><thead><tr><th scope="col">Test / variant</th><th scope="col">Prompt tokens</th><th scope="col">Output tokens</th><th scope="col">Wall s</th><th scope="col">Prefill tok/s</th><th scope="col">Decode tok/s</th><th scope="col">Est. first token s</th><th scope="col">Cached tokens</th><th scope="col">Reasoning tokens</th><th scope="col">Result</th></tr></thead><tbody>
+  {{range .Samples}}<tr><th scope="row">{{.Test}} · {{.Variant}}<br><small>Limit {{.MaxTokens}}</small></th><td>{{benchmarkNumber .Metrics.PromptTokens}}</td><td>{{benchmarkNumber .Metrics.OutputTokens}}</td><td>{{benchmarkNumber .Metrics.WallSeconds}}</td><td>{{benchmarkNumber .Metrics.PrefillTPS}}</td><td>{{benchmarkNumber .Metrics.DecodeTPS}}</td><td>{{benchmarkNumber .Metrics.EstimatedTTFT}}</td><td>{{benchmarkNumber .Metrics.CachedTokens}}</td><td>{{benchmarkNumber .Metrics.ReasoningTokens}}</td><td>{{if .Error}}{{.Error}}{{else}}{{.Metrics.FinishReason}}{{end}}</td></tr>{{else}}<tr><td colspan="10">Waiting for measurements.</td></tr>{{end}}
+  </tbody></table></div>
+  {{if .Groups}}<div class="benchmark-table-wrap"><table class="benchmark-table"><caption>Queued concurrency</caption><thead><tr><th scope="col">Callers</th><th scope="col">Aggregate tok/s</th><th scope="col">Wall s</th><th scope="col">Succeeded / failed</th></tr></thead><tbody>{{range .Groups}}<tr><th scope="row">{{.Parallel}}</th><td>{{benchmarkNumber .AggregateTPS}}</td><td>{{benchmarkNumber .WallSeconds}}</td><td>{{.OK}} / {{.Failed}}</td></tr>{{end}}</tbody></table></div>{{end}}
+ </article>
+ {{end}}
+ </div>
+ {{else}}<h3>Saved runs</h3><p>No benchmarks have been run yet.</p>{{end}}
+ <p class="panel-intro">Wall time is measured by the console and includes queueing and HTTP overhead. Prefill and decode rates come from the device. Estimated first-token time is prefill plus one decode token, not measured streaming latency. A dash means the device did not report a value. Cache state is preserved; there is no warm-up or cache flush. Compare presets, token counts, firmware and cache usage together.</p>
+</div>
+{{end}}

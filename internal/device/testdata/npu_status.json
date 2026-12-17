@@ -1,0 +1,32 @@
+{
+  "hm_smi_available": true,
+  "devices": [
+    {
+      "device_id": 0,
+      "util_percent": 0.0,
+      "mem_used_mb": 12288,
+      "mem_total_mb": 49024,
+      "temp_c": null,
+      "power_w": null,
+      "model": "Example dNPU",
+      "sn": "EXAMPLE0000000001",
+      "bdf": null
+    }
+  ],
+  "cpu": {
+    "total_percent": 7.5
+  },
+  "memory": {
+    "usage_percent": 22.0
+  },
+  "occupants": [
+    {
+      "app_id": "example-console",
+      "activate_model": ["example-org/Example-Chat-8B"]
+    }
+  ],
+  "npu": {
+    "status": "ready",
+    "status_message": "ok"
+  }
+}

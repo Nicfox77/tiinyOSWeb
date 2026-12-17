@@ -1,0 +1,11 @@
+{{define "administration-status"}}
+<div id="administration-status" aria-live="polite" hx-get="/administration/status?section={{.Administration.Section}}" hx-trigger="every 5s" hx-swap="outerHTML">
+{{with .Administration}}
+ {{if .Message}}<p class="control-notice" role="status">{{.Message}}</p>{{end}}
+ {{if eq .Section "wifi"}}<p>Radio: {{if .Ready}}{{if .Enabled}}on{{else}}off{{end}} · {{if .Connected}}connected to {{.SSID}} · {{.Address}}{{else}}disconnected{{end}}{{else}}status unavailable{{end}}</p>{{end}}
+ {{if eq .Section "account"}}<p>Display name: {{.Name}} · Recovery email: {{if .Email}}{{.Email}}{{else}}not reported{{end}}</p>{{end}}
+ {{with .Current}}<article class="model-job"><strong>{{.Action}} · {{.Target}}</strong><span class="pill pill-muted">{{.State}}</span><p>{{.Message}}</p><time>{{.Started}}</time></article>{{end}}
+ {{if .Jobs}}<details><summary>Recent administration operations</summary>{{range .Jobs}}<article class="model-job"><strong>{{.Action}} · {{.Target}}</strong><span class="pill pill-muted">{{.State}}</span><p>{{.Message}}</p><time>{{.Started}}</time></article>{{end}}</details>{{end}}
+{{end}}
+</div>
+{{end}}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Unlock · Pocket Console</title>
+  <link rel="stylesheet" href="/unlock/style.css">
+  <script src="/unlock/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><span class="brand">TiinyOS</span><button id="theme-toggle" type="button" aria-label="Change color theme">Theme</button></header>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3"/></svg></div>
+    <p class="eyebrow">DEVICE STORAGE</p>
+    <h1 id="heading">Connecting to your device</h1>
+    <p id="description">Checking whether your device is ready.</p>
+    <form id="unlock-form" action="/unlock/submit" method="post" hidden>
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label for="password">Tiiny device password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
+      <button id="unlock-button" class="primary" type="submit">Unlock device</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <a id="open-console" href="/" hidden>Open Pocket Console →</a>
+    <noscript><p>Enable JavaScript to unlock your device and follow its startup progress.</p><a href="/">Check again</a></noscript>
+    <footer><a href="/maintenance/">Maintenance and recovery</a></footer>
+  </main>
+</body>
+</html>

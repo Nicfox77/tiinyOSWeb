@@ -1,0 +1,20 @@
+[
+  {
+    "id": "open-webui",
+    "name": "Open WebUI",
+    "status": "running",
+    "description": "Chat interface for the models on this device."
+  },
+  {
+    "id": "tailscale",
+    "name": "Tailscale",
+    "status": "stopped",
+    "description": ""
+  },
+  {
+    "id": "ainode-local-models",
+    "name": "Local model uploads",
+    "status": "running",
+    "description": "Owner-managed USB uploads."
+  }
+]

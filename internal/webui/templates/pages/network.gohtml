@@ -1,0 +1,98 @@
+{{define "content"}}
+<section class="card panel" aria-labelledby="network-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="network-heading">Interfaces</h2>
+    {{if .Sample}}<span class="sample-chip">Sample values</span>{{end}}
+  </div>
+  <p class="panel-intro">Read-only view of the device network stack. The Tiiny Pocket has no Ethernet port: it is reached over the USB network gadget or over Wi-Fi. Wi-Fi setup is available below; custom routes and DNS are not changed here.</p>
+
+  <div class="table-wrap">
+    <table class="table">
+      <caption class="visually-hidden">Network interfaces with address, state and MTU</caption>
+      <thead>
+        <tr>
+          <th scope="col">Interface</th>
+          <th scope="col">Type</th>
+          <th scope="col">Address</th>
+          <th scope="col">State</th>
+          <th scope="col">MTU</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Interfaces}}
+        <tr>
+          <th scope="row" class="cell-title cell-mono">{{.Name}}</th>
+          <td>{{.Kind}}</td>
+          <td class="cell-mono">{{.Address}}</td>
+          <td>
+            {{if eq .State "up"}}
+            <span class="pill pill-ok">Up</span>
+            {{else}}
+            <span class="pill pill-muted">{{if eq .State "down"}}Down{{else}}{{.State}}{{end}}</span>
+            {{end}}
+          </td>
+          <td class="cell-mono">{{.MTU}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card panel" aria-labelledby="links-heading">
+  <div class="panel-head">
+    <h2 class="section-title" id="links-heading">Reaching the device</h2>
+    {{if .Sample}}<span class="sample-chip">Sample values</span>{{end}}
+  </div>
+  <p class="panel-intro">{{if .Sample}}Two ways to reach the Pocket. The addresses below are illustrative sample values from the reference setup, not a live read.{{else}}Device-reported addresses. The native console gateway supports the current device network addresses.{{end}}</p>
+
+  <dl class="field-grid field-grid-single">
+    {{range .Snapshot.Links}}
+    <div class="field">
+      <dt>{{.Name}}</dt>
+      <dd class="cell-mono">{{.Address}}</dd>
+      <dd>{{.Summary}}</dd>
+    </div>
+    {{end}}
+  </dl>
+</section>
+
+<div class="two-col">
+  <section class="card panel" aria-labelledby="addressing-heading">
+    <div class="panel-head">
+      <h2 class="section-title" id="addressing-heading">Addressing</h2>
+    </div>
+    <dl class="field-grid field-grid-single">
+      <div class="field">
+        <dt>IPv6 address</dt>
+        <dd>{{.Snapshot.Device.IPv6Address}}</dd>
+      </div>
+      <div class="field">
+        <dt>Hostname</dt>
+        <dd>{{.Snapshot.Device.Hostname}}</dd>
+      </div>
+      <div class="field">
+        <dt>Default gateway</dt>
+        <dd>{{.Gateway}}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card panel" aria-labelledby="dns-heading">
+    <div class="panel-head">
+      <h2 class="section-title" id="dns-heading">Resolvers</h2>
+    </div>
+    <ul class="list list-plain" role="list">
+      {{if not .DNS}}<li class="list-row list-row-plain">Not reported</li>{{end}}
+{{range .DNS}}
+      <li class="list-row list-row-plain">
+        <span class="row-icon" aria-hidden="true">{{icon "icon-network"}}</span>
+        <span class="row-main"><span class="row-title">{{.}}</span></span>
+      </li>
+      {{end}}
+    </ul>
+  </section>
+</div>
+
+{{if .Authenticated}}<section class="card panel"><h2 class="section-title">Wi-Fi configuration</h2><p>Scan, join or disconnect. Keep USB available when changing Wi-Fi.</p><a class="btn" href="/network/wifi">Wi-Fi setup</a></section>{{end}}
+{{end}}

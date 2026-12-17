@@ -1,0 +1,14 @@
+{
+  "device_name": "example-pocket",
+  "device_model_name": "Example AI Pocket Lab",
+  "device_model_version": "z01",
+  "tiiny_os": "0.1.33",
+  "version": "0.1.30",
+  "sn": "EXAMPLE0000000001",
+  "cpu": "12-core ARMv9.2",
+  "gpu": "Example GPU, 10 cores",
+  "peak_int8": "190 TOPS",
+  "ram": "80 GB",
+  "storage": "1 TB",
+  "network": "wifi"
+}

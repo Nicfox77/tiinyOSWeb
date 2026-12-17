@@ -1,0 +1,1864 @@
+/* Pocket Console — Concept D
+ *
+ * One layout, two palettes. Every colour is a custom property that resolves
+ * through light-dark(), so the light and dark themes are the same page with
+ * different surface values rather than two designs.
+ *
+ * The palette is deliberately quiet: off-white and soft blue in light mode,
+ * charcoal and navy in dark mode, with a restrained blue accent and green
+ * reserved for healthy state.
+ */
+
+/* ---------------------------------------------------------------- tokens */
+
+/* The operating system preference is the default: the root element asks for
+ * "light dark", so every light-dark() value below follows the system until
+ * the page script writes an explicit data-theme. The two themes therefore
+ * share this one file and one layout. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #f4f7fb;
+  --bg: light-dark(#f4f7fb, #090f1d);
+
+  --surface: #ffffff;
+  --surface: light-dark(#ffffff, #111a2b);
+
+  --surface-2: #f2f6fb;
+  --surface-2: light-dark(#f2f6fb, #162034);
+
+  --surface-3: #e9eff8;
+  --surface-3: light-dark(#e9eff8, #1d2942);
+
+  --border: #e3e9f2;
+  --border: light-dark(#e3e9f2, #223050);
+
+  --border-strong: #ccd7e6;
+  --border-strong: light-dark(#ccd7e6, #31436a);
+
+  --text: #101828;
+  --text: light-dark(#101828, #e9eff9);
+
+  --text-2: #4a5568;
+  --text-2: light-dark(#4a5568, #b7c4da);
+
+  --muted: #66758a;
+  --muted: light-dark(#66758a, #8b9cb8);
+
+  --accent: #2563eb;
+  --accent: light-dark(#2563eb, #74a9ff);
+
+  --accent-soft: #e9f0ff;
+  --accent-soft: light-dark(#e9f0ff, #17264a);
+
+  --accent-text: #1b4fd0;
+  --accent-text: light-dark(#1b4fd0, #a9c9ff);
+
+  --on-accent: #ffffff;
+  --on-accent: light-dark(#ffffff, #06111f);
+
+  --ok: #15803d;
+  --ok: light-dark(#15803d, #4ade80);
+
+  --ok-soft: #e6f6ec;
+  --ok-soft: light-dark(#e6f6ec, #10281c);
+
+  --warn: #a2560a;
+  --warn: light-dark(#a2560a, #f2c169);
+
+  --warn-soft: #fdf4e4;
+  --warn-soft: light-dark(#fdf4e4, #2b2312);
+
+  --focus: #2563eb;
+  --focus: light-dark(#2563eb, #8ab6ff);
+
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+
+  /* Device artwork: a small flat box drawn in silver and grey. The parts
+     share one vocabulary so the drawing stays quiet in both themes. */
+  --device-case: #cdd4de;
+  --device-case: light-dark(#cdd4de, #2a3448);
+
+  --device-case-top: #e4e9f0;
+  --device-case-top: light-dark(#e4e9f0, #364259);
+
+  --device-panel: #b9c1cd;
+  --device-panel: light-dark(#b9c1cd, #1d2637);
+
+  --device-edge: #8e99a8;
+  --device-edge: light-dark(#8e99a8, #55637d);
+
+  --device-port: #5b6573;
+  --device-port: light-dark(#5b6573, #0b1119);
+
+  --device-vent: #8e99a8;
+  --device-vent: light-dark(#8e99a8, #4c5870);
+
+  --device-led: #3f9a5c;
+  --device-led: light-dark(#3f9a5c, #4cc47a);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar-width: 236px;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 0 0 var(--radius-sm) 0;
+  font-weight: 600;
+  transform: translateY(-120%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+/* ----------------------------------------------------------------- shell */
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width);
+  height: 100vh;
+  padding: 22px 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.brand-mark .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-link[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 12px 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.build-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.build-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.build-source {
+  margin-top: 2px;
+}
+
+.main-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 28px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-title {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.icon-button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+html[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+.no-js .theme-toggle {
+  display: none;
+}
+
+.content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1080px;
+  padding: 24px 28px 8px;
+}
+
+.content:focus {
+  outline: none;
+}
+
+.app-footer {
+  padding: 18px 28px 26px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ------------------------------------------------------------- primitives */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.section {
+  margin-top: 22px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sample-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.pill-accent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.pill-muted {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.link .icon {
+  width: 1em;
+  height: 1em;
+  transition: transform 0.15s ease;
+}
+
+.link:hover .icon {
+  transform: translateX(2px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent);
+  filter: brightness(1.06);
+}
+
+.preview-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.preview-banner .icon {
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+.preview-banner strong {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------- hero */
+
+/* The top of the overview: the device and the summary statistics on the
+   left, the compact device information on the right. The right column
+   behaves like a sidebar, so nothing is left empty beside it. */
+.overview-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  grid-template-areas:
+    "hero device"
+    "stats device";
+  gap: 20px 14px;
+  align-items: start;
+}
+
+.hero {
+  grid-area: hero;
+}
+
+.device-panel {
+  grid-area: device;
+}
+
+.overview-stats {
+  grid-area: stats;
+  margin-top: 0;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 20px;
+  row-gap: 14px;
+  align-items: center;
+  padding: 20px 22px;
+}
+
+.hero-art {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+/* The device drawing is horizontal, so it never makes the hero taller than
+   the text beside it. */
+.device-art {
+  width: 100%;
+  max-width: 172px;
+  height: auto;
+}
+
+.art-case {
+  fill: var(--device-case);
+  stroke: var(--device-edge);
+  stroke-width: 1.5;
+}
+
+.art-case-top {
+  fill: var(--device-case-top);
+  stroke: var(--device-edge);
+  stroke-width: 1.5;
+}
+
+.art-panel {
+  fill: var(--device-panel);
+  stroke: var(--device-edge);
+  stroke-width: 1;
+}
+
+.art-port {
+  fill: var(--device-port);
+}
+
+.art-vent {
+  stroke: var(--device-vent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.art-led {
+  fill: var(--device-led);
+}
+
+.art-foot {
+  fill: var(--device-edge);
+}
+
+.hero-head {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.hero-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+
+.hero-sub {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.hero-facts {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+}
+
+.fact dt {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fact dd {
+  margin-top: 1px;
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------- device details */
+
+/* The device information is a disclosure: it sits beside the device on wide
+   screens and folds away on a phone, so the first view stays short. */
+.device-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.device-panel-head {
+  padding: 15px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.device-panel-head::-webkit-details-marker {
+  display: none;
+}
+
+.device-panel-head::marker {
+  content: "";
+}
+
+.device-panel[open] .device-panel-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.device-panel-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.disclosure-toggle {
+  display: inline-grid;
+  place-items: center;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.device-panel[open] .disclosure-toggle {
+  transform: rotate(180deg);
+}
+
+/* A compact specification list: the label and the value share one line, so
+   the panel stays short enough to sit beside the device. */
+.device-panel .field-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px 4px;
+}
+
+.device-panel .field {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.device-panel .field dt {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.device-panel .field dd {
+  margin-top: 0;
+  font-size: 13.5px;
+}
+
+.device-panel-foot {
+  padding: 4px 18px 16px;
+}
+
+/* ------------------------------------------------------------------ stats */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.stat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.stat-accent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.stat-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.stat-body {
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-detail {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- actions */
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.action:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+
+.action:active {
+  transform: translateY(0);
+}
+
+.action-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.action-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.action-desc {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.action-result-slot {
+  margin-top: 12px;
+}
+
+.action-hint {
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.action-result {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.action-result-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent-text);
+}
+
+.action-result-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.action-result-text {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+/* ----------------------------------------------------------------- panels */
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.panel {
+  padding: 18px 20px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panel-intro {
+  max-width: 68ch;
+  margin-bottom: 14px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.panel-actions {
+  margin-top: 16px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.field-grid-single {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field dt {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field dd {
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+/* ------------------------------------------------------------------ lists */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+}
+
+.list-row:first-child {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.list-row-plain {
+  padding: 8px 0;
+}
+
+.row-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.row-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.row-title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.row-meta {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.row-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex: none;
+}
+
+.empty {
+  padding: 18px 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.bullets li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.bullets li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ----------------------------------------------------------------- tables */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.table thead th {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cell-title {
+  display: table-cell;
+  font-weight: 500;
+}
+
+.cell-title .row-title,
+.cell-title .row-meta {
+  display: block;
+}
+
+.cell-mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+/* ------------------------------------------------------------------- apps */
+
+/* The installed app table keeps its five columns on a wide screen. It never
+   shrinks below a readable width, so a narrow window scrolls the wrapper
+   instead of crushing every column into a stack of single letters. */
+.apps-table {
+  min-width: 560px;
+}
+
+/* The app name and the service identifier break at a word boundary. The
+   identifier can be long, but it is never split letter by letter. */
+.apps-table .row-title,
+.apps-table .row-meta,
+.apps-table .cell-value,
+.apps-table .cell-note {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* A measurement is short, so it stays on one line. */
+.apps-table .cell-value {
+  white-space: nowrap;
+}
+
+/* The note under the status says where the status came from. */
+.apps-table .cell-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* The label that names a measurement belongs to the phone layout. On a wide
+   screen the column heading already names the value. */
+.apps-table .cell-label {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- gallery */
+
+.gallery-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.gallery-item:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.gallery-name {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.gallery-summary {
+  margin-top: 3px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+/* Every gallery control is a button, so the actions stay easy to hit and
+   easy to read apart from the text around them. */
+.gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Removal is the one destructive operation, so it never looks like the
+   ordinary start and stop controls. */
+.btn-danger {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.btn-danger:hover {
+  background: var(--warn-soft);
+}
+
+/* ----------------------------------------------------------------- search */
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.search-input::placeholder {
+  color: var(--muted);
+}
+
+.search-indicator {
+  position: absolute;
+  right: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* HTMX request indicator.
+ *
+ * HTMX can inject its own indicator stylesheet at runtime, but an injected
+ * <style> element is blocked by the style-src 'self' content security
+ * policy. The page therefore sets htmx.config.includeIndicatorStyles to
+ * false and the same rules live here, in the served stylesheet. */
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}
+
+.htmx-request.htmx-indicator.htmx-swapping {
+  opacity: 0;
+}
+
+/* The filter input is the element htmx marks while a request is in flight,
+   and the indicator sits next to it rather than inside it. */
+.search:has(.htmx-request) .search-indicator {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ theme */
+
+.theme-form {
+  margin: 0;
+}
+
+.theme-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.theme-choice {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.theme-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.theme-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.theme-choice:hover .theme-choice-body {
+  border-color: var(--border-strong);
+}
+
+.theme-choice-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.theme-choice-label {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.theme-choice-desc {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.theme-choice input:checked + .theme-choice-body,
+.theme-choice.is-selected .theme-choice-body {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.theme-choice input:checked + .theme-choice-body .theme-choice-icon,
+.theme-choice.is-selected .theme-choice-body .theme-choice-icon {
+  background: var(--surface);
+  color: var(--accent-text);
+}
+
+.theme-choice input:focus-visible + .theme-choice-body {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ empty state */
+
+.empty-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 34px 28px;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.empty-panel .section-title {
+  font-size: 17px;
+  color: var(--text);
+}
+
+/* ----------------------------------------------------------------- scrim */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(8, 14, 26, 0.45);
+}
+
+.scrim[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 1040px) {
+  .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Below this width the device information no longer fits beside the device,
+   so the overview falls back to a single column. */
+@media (max-width: 999px) {
+  .overview-top {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "hero"
+      "device"
+      "stats";
+    gap: 18px;
+  }
+
+  .overview-stats {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-toggle {
+    display: inline-grid;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 0 40px rgba(8, 14, 26, 0.18);
+  }
+
+  body.nav-open {
+    overflow: hidden;
+  }
+
+  body.nav-open .sidebar {
+    transform: translateX(0);
+  }
+
+  /* Without JavaScript the drawer cannot be opened, so the navigation stays
+     in the page flow as a plain list of links above the content. */
+  .no-js .shell {
+    flex-direction: column;
+  }
+
+  .no-js .sidebar {
+    position: static;
+    width: 100%;
+    flex: none;
+    height: auto;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .content {
+    padding: 20px 20px 8px;
+  }
+
+  .app-header {
+    padding: 12px 20px;
+  }
+
+  .app-footer {
+    padding: 16px 20px 24px;
+  }
+}
+
+@media (max-width: 680px) {
+  .two-col,
+  .field-grid,
+  .field-grid-single,
+  .theme-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The device information keeps one column: the values are short. */
+  .device-panel .field-grid {
+    padding: 12px 16px 4px;
+  }
+
+  /* Two compact tiles per row keep the quick actions short. */
+  .action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .action {
+    gap: 4px;
+    padding: 12px;
+  }
+
+  .action-desc {
+    display: none;
+  }
+
+  /* The summary statistics pair up, and an odd one out spans the row. */
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-grid .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .stat {
+    gap: 10px;
+    padding: 12px 13px;
+  }
+
+  .stat-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .stat-value {
+    font-size: 19px;
+  }
+
+  .section {
+    margin-top: 18px;
+  }
+
+  /* The horizontal device drawing fits beside the heading, so the hero stays
+     one short row instead of a tall column. The facts move under it and use
+     the full width, which keeps every value on one line. */
+  .hero {
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: start;
+    padding: 16px;
+  }
+
+  .hero-art {
+    grid-row: 1;
+  }
+
+  .hero-facts {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+  }
+
+  .hero-title {
+    font-size: 18px;
+  }
+
+  .content {
+    padding: 16px 16px 8px;
+  }
+
+  .app-header {
+    padding: 12px 16px;
+  }
+
+  .app-footer {
+    padding: 16px 16px 24px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .row-side {
+    align-items: flex-end;
+  }
+
+  /* ------------------------------------------------- installed app cards */
+
+  /* On a phone the installed app table becomes one card per app. The five
+     columns of a wide screen do not fit in 320 pixels, and squeezing them
+     turns every value into a column of single letters, so the table is laid
+     out as a stack instead: the app name and the service identifier on top,
+     the status below, and the ports, CPU and memory as label and value
+     rows. The wrapper no longer scrolls sideways either. */
+  .apps-table {
+    min-width: 0;
+  }
+
+  /* The card layout fits the screen, so the wrapper is no longer a scroll
+     container. */
+  .apps-wrap {
+    overflow: visible;
+  }
+
+  .apps-table,
+  .apps-table tbody,
+  .apps-table tbody tr,
+  .apps-table tbody th,
+  .apps-table tbody td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  /* The column headings are replaced by the label of each measurement, so
+     they leave the page on a narrow screen. */
+  .apps-table thead {
+    display: none;
+  }
+
+  .apps-table tbody tr {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .apps-table tbody tr:last-child {
+    padding-bottom: 2px;
+    border-bottom: none;
+  }
+
+  .apps-table .cell-title {
+    font-weight: 600;
+  }
+
+  .apps-table .cell-title .row-title {
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .apps-table .cell-title .row-meta {
+    margin-top: 1px;
+  }
+
+  .apps-table .cell-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 7px;
+  }
+
+  .apps-table .cell-note {
+    margin-top: 0;
+    flex: 1 1 160px;
+  }
+
+  /* A measurement is a label and a value on one line. The label has a fixed
+     width, so the values line up down the card. */
+  .apps-table .cell-metric {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    margin-top: 3px;
+  }
+
+  .apps-table .cell-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .apps-table .cell-value {
+    font-size: 12.5px;
+    /* A value that is longer than the card wraps at a word. It never
+       pushes the page sideways. */
+    white-space: normal;
+  }
+
+  /* The gallery actions stay easy to tap: every control keeps a full size
+     touch target and wraps onto its own line when it does not fit. */
+  .gallery-actions {
+    gap: 8px;
+  }
+
+  .gallery-actions .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
+  /* The catalogue marker is a long pill. Beside the description it leaves
+     the text a few characters wide, so on a phone the marker moves onto its
+     own line and the description keeps the full width. */
+  .catalogue-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .catalogue-row .row-side {
+    flex: 1 0 100%;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-title {
+    font-size: 15px;
+  }
+
+  .sample-chip {
+    padding: 2px 6px;
+    font-size: 10.5px;
+  }
+}
+
+/* --------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Detailed controls keep exact identifiers readable at phone widths. */
+.control-models { list-style: none; margin: 0; padding: 0; }
+.control-model { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.control-model > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.control-model h4 { margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.control-model p { margin: .25rem 0; }
+.control-model-status { display: flex; gap: .4rem; flex-direction: column; }
+.exact-id, .field dd { overflow-wrap: anywhere; }
+.control-notice { padding: .85rem; border: 1px solid var(--border); border-radius: .6rem; overflow-wrap: anywhere; }
+.budget-line { margin-bottom: .4rem; }
+.online-catalog { margin-top: 1.4rem; }
+.online-catalog summary { cursor: pointer; padding: .6rem 0; font-weight: 600; }
+.control-form { margin-top: 1.5rem; }
+.confirm-check { display: flex; align-items: start; gap: .65rem; margin-bottom: 1.5rem; }
+.btn:disabled { opacity: .65; cursor: not-allowed; }
+@media (max-width: 480px) {
+ .control-model { gap: .75rem; }
+ .control-model > div:first-child { flex-basis: 100%; }
+ .control-model > .btn { margin-left: auto; white-space: normal; }
+}
+.content > .panel + .panel { margin-top: 1.25rem; }
+.residency-meter { display: block; width: 100%; height: .75rem; margin: .75rem 0; accent-color: var(--accent); }
+
+.is-navigating .app-header{box-shadow:inset 0 -2px var(--accent)}
+a.action{text-decoration:none;color:inherit}
+
+.model-summary{margin-bottom:18px}.model-toolbar,.model-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.model-buttons{grid-column:1/-1}.model-details{margin-top:12px}.model-details dl{display:grid;gap:8px}.model-details dl>div{display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:12px}.model-details dt{font-weight:600}.model-details dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.model-job{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.model-job p{width:100%;margin:0}.model-job progress{flex:1;min-width:120px}.model-job time{font-size:12px}.model-activity,.model-history{margin-top:24px}.control-model .exact-id{overflow-wrap:anywhere}
+
+.admin-form{display:grid;gap:.8rem;max-width:38rem;margin:1rem 0 1.7rem}.admin-form label{display:grid;gap:.35rem}.admin-form .confirm-check{display:flex;align-items:flex-start;gap:.5rem}.admin-form input:not([type=checkbox]),.admin-form textarea,.admin-form select,.api-base{box-sizing:border-box;width:100%;padding:.65rem;border:1px solid var(--border);border-radius:.5rem;background:var(--surface);color:inherit;font:inherit}.admin-panel h3{margin-top:1.7rem}.admin-panel details{margin:1rem 0}.admin-panel .managed-app{margin:1.25rem 0}.admin-panel .managed-app>.admin-form{display:inline-grid;margin:.5rem .6rem .5rem 0;max-width:100%}.api-example{overflow:auto;max-width:100%;padding:1rem}.admin-panel input[data-sensitive]{max-width:100%;width:100%;box-sizing:border-box}.admin-panel{overflow-wrap:anywhere}input[type=checkbox]{flex-shrink:0}
+
+.import-actions{display:flex;flex-wrap:wrap;gap:.5rem}.import-row{border-top:1px solid var(--border);padding:1rem 0;overflow-wrap:anywhere}.import-row pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}[data-imports-page]{overflow-wrap:anywhere}[data-imports-page] input[type=file]{min-width:0;max-width:100%}[data-imports-page] progress{width:100%;max-width:38rem}
+
+/* Consistent spacing and controls across management screens. */
+.content > .panel { margin-bottom: 1.25rem; }
+.panel-head { flex-wrap: wrap; gap: .75rem; }
+.panel > p, .admin-panel > p { margin-block: .75rem; line-height: 1.6; }
+.panel > .btn + .btn { margin-left: .4rem; }
+.admin-panel fieldset { min-width: 0; margin: 1rem 0; padding: 0; border: 0; }
+.admin-panel h3 { margin-bottom: .7rem; }
+.admin-panel summary { cursor: pointer; padding-block: .6rem; font-weight: 600; }
+.admin-form > .btn { justify-self: start; }
+.admin-form:has(> input[name=target]) { vertical-align: top; }
+.managed-app > h3 { margin-top: 0; }
+.managed-app > .admin-form:not(:has(label)) { display: inline-flex; margin: .5rem .5rem .5rem 0; }
+.form-note, .navigation-status { font-size: .8rem; color: var(--text-2); }
+.navigation-status:empty { display: none; }
+.navigation-status { max-width: 26rem; overflow-wrap: anywhere; }
+.nav-link.is-pending { background: var(--accent-soft); color: var(--accent-text); }
+a[aria-disabled=true] { opacity: .6; pointer-events: none; }
+.release-notes { white-space: pre-line; line-height: 1.6; }
+.operation-dialog { width: min(36rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.operation-dialog::backdrop { background: rgba(8,14,26,.5); }
+.operation-dialog > .panel { margin: 0; box-shadow: none; border: 0; }
+.operation-dialog .control-form { display: flex; flex-wrap: wrap; gap: .6rem; }
+.operation-dialog .control-form .btn { overflow-wrap: anywhere; white-space: normal; }
+
+/* Benchmarks remain a deeper Models page, with horizontally scrollable data. */
+[data-benchmarks-page] { min-width: 0; overflow-wrap: anywhere; }
+[data-benchmarks-page] select { max-width: 100%; min-width: 0; padding: .65rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); color: inherit; font: inherit; }
+.benchmark-setup { margin-block: 1rem; }
+.benchmark-setup summary, .benchmark-run summary { cursor: pointer; padding-block: .6rem; }
+.benchmark-tests { min-width: 0; padding: .8rem; border: 1px solid var(--border); border-radius: .5rem; }
+.admin-form .benchmark-tests label { display: block; margin-block: .7rem; }
+.benchmark-tests span { display: block; margin: .3rem 0 0 1.4rem; color: var(--text-2); font-size: .85rem; }
+.benchmark-progress { padding: 1rem; margin-block: 1rem; border: 1px solid var(--border); border-radius: .5rem; }
+.benchmark-compare { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1rem; }
+.benchmark-compare label { display: grid; gap: .35rem; min-width: 0; max-width: 100%; flex: 1 1 16rem; }
+.benchmark-comparison { display: grid; gap: 1.25rem; }
+.benchmark-run { min-width: 0; border-top: 1px solid var(--border); padding-block: .8rem; }
+.benchmark-run h3 { margin-block: .5rem; }
+.benchmark-model { overflow-wrap: anywhere; }
+.benchmark-table-wrap { max-width: 100%; overflow-x: auto; margin-block: 1rem; }
+.benchmark-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.benchmark-table caption { text-align: left; font-weight: 600; margin-bottom: .5rem; }
+.benchmark-table th, .benchmark-table td { padding: .7rem; border-bottom: 1px solid var(--border); min-width: 5rem; vertical-align: top; }
+.benchmark-table th:first-child { min-width: 11rem; }
+.benchmark-table small { color: var(--text-2); }
+.benchmark-setup[hidden] { display: none; }
+@media(max-width:680px) {
+ .app-header { flex-wrap: wrap; gap: .65rem; }
+ .navigation-status { order: 5; flex-basis: 100%; }
+ .admin-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .admin-nav .btn { font-size: 13px; padding: .6rem; }
+ .panel > .btn { margin-block: .3rem; }
+}
+
+/* Device workspace. Classic layout remains accessible without a redirect. */
+html:not([data-tiinyos]) .os-brand, html[data-tiinyos] .classic-brand {display:none}
+#layout-choice {display:block;margin:12px 0}
+.firmware-options {display:flex;flex-wrap:wrap;gap:10px}
+html[data-tiinyos] {
+ --sidebar-width:192px;
+ --bg:light-dark(#fff,#171719); --surface:var(--bg);
+ --surface-2:light-dark(#f5f7fa,#202227); --surface-3:light-dark(#edf0f4,#292b31);
+ --border:light-dark(#e3e6ea,#383b41); --border-strong:light-dark(#d5d9df,#484b51);
+ --text:light-dark(#17181b,#f3f4f6); --text-2:light-dark(#383a3f,#d6d8db);
+ --muted:light-dark(#62666e,#aeb2b9); --accent-text:var(--text);
+ --accent:light-dark(#151619,#f1f2f3); --on-accent:var(--bg);
+ --accent-soft:var(--surface-2); --shadow:none;
+}
+[data-tiinyos] body {font-family:system-ui,sans-serif}
+[data-tiinyos] .sidebar {background:var(--surface-2);border:0;padding:20px 10px;gap:22px}
+[data-tiinyos] .brand {padding:0 12px}
+[data-tiinyos] .brand-name {font-size:18px;letter-spacing:-.6px;line-height:26px}
+[data-tiinyos] :is(.brand-mark,.brand-sub,.nav-link .icon,.build-source) {display:none}
+[data-tiinyos] .nav-list {gap:5px}
+[data-tiinyos] .nav-link {padding:9px 12px;line-height:1.45;color:var(--text);font-weight:400;border-radius:12px}
+[data-tiinyos] .nav-link:is(:hover,[aria-current]) {background:var(--surface);box-shadow:0 1px 4px #0002}
+[data-tiinyos] .app-header {background:var(--surface);border:0}
+[data-tiinyos] .app-title {font-size:20px;font-weight:600;letter-spacing:-.5px}
+[data-tiinyos] .card {border-radius:16px;box-shadow:none}
+[data-tiinyos] .btn {border-radius:12px}
+[data-tiinyos] .app-footer {border:0}
+
+/* Workspace management panels use the parent TiinyOS navigation. */
+html[data-panel] :is(.sidebar,.app-header,.app-footer,.skip-link,[data-store-link],.scrim){display:none!important}
+html[data-panel] :is(.shell,.main-wrap,.content){display:block;min-height:0;width:100%;margin:0;padding:0;max-width:none}
+html[data-panel] body{background:Canvas;color:CanvasText;font:14px/1.5 system-ui}
+html[data-panel] .panel{box-shadow:none;border-radius:16px;padding:16px;margin:12px 0;background:Canvas}
+html[data-panel] .section-title{font-size:16px}
+html[data-panel] .btn{border-radius:10px;box-shadow:none}
+html[data-panel] .btn-primary{background:CanvasText;color:Canvas;border-color:transparent}

@@ -1,0 +1,20 @@
+{
+  "running": ["example-org/Example-Chat-8B"],
+  "instances": {
+    "running": [
+      {
+        "model_id": "example-org/Example-Chat-8B",
+        "instance_id": "example-instance-0001",
+        "port": 9098,
+        "npu_usage": 20,
+        "type": "Text Generation",
+        "capabilities": ["main"],
+        "status": "running",
+        "display_name": "Example-Chat-8B",
+        "input": "Text",
+        "output": "Text",
+        "progress": 100
+      }
+    ]
+  }
+}

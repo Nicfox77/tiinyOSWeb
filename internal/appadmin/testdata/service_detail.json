@@ -1,0 +1,7 @@
+{
+  "id": "open-webui",
+  "name": "Open WebUI",
+  "status": "running",
+  "description": "Chat interface for the models on this device.",
+  "compose_file": "version: \"3.8\"\nservices:\n  open-webui:\n    image: \"ghcr.io/open-webui/open-webui:v0.12.2-slim\"\n"
+}

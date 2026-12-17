@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card panel empty-panel">
+  <span class="empty-icon" aria-hidden="true">{{icon "icon-alert"}}</span>
+  <h2 class="section-title">{{.Title}}</h2>
+  <p class="panel-intro">{{.ErrorMessage}}</p>
+  <p class="panel-actions">
+    <a class="btn btn-primary" href="/">Back to overview</a>
+  </p>
+</section>
+{{end}}

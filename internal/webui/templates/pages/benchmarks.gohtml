@@ -1,0 +1,37 @@
+{{define "content"}}
+<section class="card panel" aria-labelledby="benchmark-heading" data-benchmarks-page>
+ <div class="panel-head"><h2 class="section-title" id="benchmark-heading">Text benchmarks</h2><a class="btn" href="/models">Back to Models</a></div>
+ <p>Measure a loaded text model with the four tests from AINode Pocket. Runs use the shared inference gateway and keep the latest 50 results on the device.</p>
+ <p>Requests share the device with other clients. Models are never loaded or unloaded by a benchmark. Leaving this page keeps the accepted run going.</p>
+ {{if .ErrorMessage}}<p class="control-notice" role="alert">{{.ErrorMessage}}</p>{{end}}
+ {{if .BenchmarkEnabled}}
+ <p id="benchmark-notice" role="status" aria-live="polite"></p>
+ {{if .BenchmarkActive}}<p>A run is already active. Follow its progress below. Refresh this page after it finishes to start another run.</p>
+ {{else}}
+ {{if .BenchmarkModels}}
+ <label for="benchmark-model">Loaded text model</label>
+ <select id="benchmark-model" data-benchmark-picker>{{range .BenchmarkModels}}<option value="{{.ID}}">{{.ID}}</option>{{end}}</select>
+ {{range $i,$model:=.BenchmarkModels}}
+ <details class="benchmark-setup" data-benchmark-model="{{$model.ID}}"{{if eq $i 0}} open{{end}}>
+ <summary>Configure benchmark for {{$model.ID}}</summary>
+ <form class="admin-form" action="/benchmarks/start" method="post">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="ticket" value="{{index $.BenchmarkTickets $model.ID}}"><input type="hidden" name="model" value="{{$model.ID}}">
+  <label>Run label<input name="label" maxlength="80" placeholder="For example: Qwen Turbo, warm"></label>
+  <label>Preset<select name="preset"><option value="quick">Quick · shorter prompts and generations</option><option value="full">Full · original AINode Pocket limits</option></select></label>
+  <fieldset class="benchmark-tests"><legend>Tests to run</legend>
+   <label><input type="checkbox" name="tests" value="prefill" checked> Prefill scaling <span>Longer prompts, up to 240 filler repetitions in Full.</span></label>
+   <label><input type="checkbox" name="tests" value="sustained" checked> Sustained generation <span>One request, up to 256 tokens in Quick or 1,500 in Full.</span></label>
+   <label><input type="checkbox" name="tests" value="concurrency" checked> Queued concurrency <span>1 / 2 / 4 callers; Full also uses 8. Measures queueing through the gateway.</span></label>
+   <label><input type="checkbox" name="tests" value="thinking" checked> Reasoning cost <span>The same prompt with thinking requested off and on; some models ignore this flag.</span></label>
+  </fieldset>
+  <p>Quick uses 2 / 12 / 60 filler repetitions, 64 tokens per concurrent request and a 256-token reasoning limit. Full uses 2 / 12 / 60 / 240, 160 and 700 respectively. Temperature is 0. Output may end before its limit. Runs can take several minutes or longer on large models.</p>
+  <button class="btn btn-primary" type="submit">Run benchmark</button>
+ </form></details>
+ {{end}}
+ {{else}}<p class="control-notice">No loaded text model is available. <a href="/models">Load a text generation model on Models</a>, then refresh this page.</p>{{end}}
+ {{end}}
+ <div id="benchmark-results" data-benchmark-results>{{template "benchmark-results" .}}</div>
+ <noscript><p>Refresh this page to see updated progress. The run continues without JavaScript.</p></noscript>
+ {{else}}<p class="control-notice">Benchmark integration is unavailable. This installation needs the private application gateway credential and verified shared model coordination.</p>{{end}}
+</section>
+{{end}}

@@ -1,0 +1,26 @@
+{{define "content"}}
+<section class="card panel" data-imports-page>
+ <div class="panel-head"><h2 class="section-title">Import models</h2><a class="btn" href="/models" target="_blank" rel="noopener">Manage loaded models ↗</a></div>
+ <p>Upload a prepared Z-Image Turbo Diffusers folder, or check a public Hugging Face repository for the device's native importer. Compatibility is checked before conversion. Imports never overwrite existing library entries.</p>
+ {{if .ImportEnabled}}
+ <input type="hidden" id="imports-csrf" value="{{.CSRF}}">
+ <p id="imports-notice" role="status" aria-live="polite"></p>
+ <h3>Local folder</h3>
+ <form id="imports-upload" class="admin-form" data-no-submit>
+  <label>Model name<input name="name" maxlength="100" placeholder="Name for the imported model"></label>
+  <label>Prepared model folder<input type="file" name="files" webkitdirectory directory multiple required></label>
+  <p>Use a complete unquantized ZImagePipeline folder. GGUF, FP8, LoRA and arbitrary model architectures are not supported by this converter. Single safetensors checkpoints need layout preparation first.</p>
+  <p id="imports-resume-label">New upload</p>
+  <div class="import-actions"><button class="btn btn-primary" type="submit">Upload folder</button><button class="btn" type="button" id="imports-pause" disabled>Pause upload</button><button class="btn" type="button" id="imports-new">New upload</button></div>
+  <progress id="imports-progress" max="1" value="0" hidden></progress><p id="imports-upload-status" role="status"></p>
+ </form>
+ <p>Uploads use chunk and full-file SHA-256 checksums. To resume after closing the page or losing the connection, choose Resume below and reselect the same folder. Leaving this page pauses transfer after the current chunk.</p>
+ <h3>Hugging Face URL</h3>
+ <form id="imports-url" class="admin-form" data-no-submit><label>Public repository URL<input name="url" type="url" required maxlength="500" placeholder="https://huggingface.co/owner/repository"></label><label>Model description<textarea name="description" maxlength="3000" rows="2"></textarea></label><div class="import-actions"><button class="btn" type="submit">Check compatibility</button><button class="btn btn-primary" type="button" id="imports-native" disabled>Import supported repository</button></div><p id="imports-url-result" role="status"></p></form>
+ <p>Only repositories supported by the installed vendor toolkit can be imported. A safetensors file alone does not establish support. Native URL imports download on the device.</p>
+ <h3>Uploads</h3><div id="imports-sessions"><p>Loading uploads…</p></div>
+ <h3>Operations and recovery</h3><p>Unload loaded and pending models before conversion, registration, removal or native URL import. These operations reserve the device. Registration restarts the model application. Uncertain operations are observed and never automatically resubmitted.</p><div id="imports-requests"></div>
+ <h3>Converted models</h3><div id="imports-conversions"></div>
+ {{else}}<p class="control-notice">Model import integration is not provisioned on this installation.</p>{{end}}
+</section>
+{{end}}

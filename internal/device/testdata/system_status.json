@@ -1,0 +1,27 @@
+{
+  "cpu": {
+    "total_percent": 7.5,
+    "per_core_percent": [4.0, 5.5, 7.0, 8.5, 10.0, 11.5, 13.0, 14.5, 16.0, 17.5, 19.0, 20.5]
+  },
+  "memory": {
+    "usage_percent": 22.0,
+    "used_bytes": 7340032000,
+    "total_bytes": 33390000000
+  },
+  "disk": {
+    "used_bytes": 160000000000,
+    "total_bytes": 934000000000
+  },
+  "gpu": {
+    "name": "GPU-0 (synthetic)",
+    "memory_total_mb": 0
+  },
+  "npus": [
+    {
+      "utilization_percent": 0.0,
+      "memory_used_mb": 12288,
+      "memory_total_mb": 49024,
+      "name": "Example dNPU"
+    }
+  ]
+}

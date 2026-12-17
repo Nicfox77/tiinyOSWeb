@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card panel empty-panel">
+  <span class="empty-icon" aria-hidden="true">{{icon "icon-alert"}}</span>
+  <h2 class="section-title">Page not found</h2>
+  <p class="panel-intro">The address <span class="cell-mono">{{.Path}}</span> does not match any page in the console. The prototype only has an overview, a model list, an app list, a network view and settings.</p>
+  <p class="panel-actions">
+    <a class="btn btn-primary" href="/">Back to overview</a>
+  </p>
+</section>
+{{end}}

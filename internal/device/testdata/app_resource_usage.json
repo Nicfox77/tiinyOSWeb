@@ -1,0 +1,8 @@
+[
+  {
+    "service_id": "example-chat",
+    "status": "running",
+    "total_memory_usage_bytes": 104857600,
+    "total_cpu_percent": 1.5
+  }
+]
