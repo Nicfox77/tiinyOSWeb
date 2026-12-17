@@ -4,7 +4,7 @@ Start with `offline-tour.html` from the platform ZIP. Open it locally without a 
 
 ## Experimental hardware test
 
-Use a spare, idle Pocket on firmware 0.1.62. Keep an independent owner SSH session available. Avoid using the preview on a primary device. The read-only preview can coexist with a native console. Record any prior modifications and repeat on a stock Pocket before claiming stock compatibility.
+Use an idle Pocket on firmware 0.1.62. Keep an independent owner SSH session available. Back up important data before testing changes. The read-only preview can coexist with a native console. Record any prior modifications and repeat on a stock Pocket before claiming stock compatibility.
 
 1. Confirm the release source and the ZIP checksum. Extract the ZIP and run the setup executable from a terminal. Leave the terminal open and use the local URL it prints if a browser does not open automatically.
 2. Verify USB detection or enter a local IPv4 address. For a new key, use **First time? Set up SSH** and complete the official prompts. Verify the fingerprint and login. Keep the original access working.

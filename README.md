@@ -10,11 +10,11 @@
 
 I wanted the web console to feel familiar to anyone who uses TiinyOS. I extracted the renderer from Pocket Labs’ TiinyOS 1.1.1 desktop app, including the page, JavaScript bundles, styles and artwork. The bundled edition reuses that interface, so the dashboard, navigation and model store keep the desktop layout.
 
-The desktop app uses Electron to connect its interface to the computer. I replaced that bridge with browser code and a Go server running on the Pocket. The server talks to the Pocket’s existing services. I added a setup wizard, a storage unlock gateway, private HTTPS, model profiles, resource monitoring and optional controls for workspaces and host services.
+The desktop app uses Electron to connect its interface to the computer. I replaced that bridge with browser code and a Go server running on the Pocket. The Go server calls the Pocket’s built-in HTTP APIs directly for tasks like checking resources and managing models. The unlock gateway sends your request to the Pocket’s own authentication service. I added a setup wizard, a storage unlock gateway, private HTTPS, model profiles, resource monitoring and optional controls for workspaces and host services.
 
 You can install from Windows, macOS or Linux without the desktop app. Some desktop features, including chat, need separate services. See [what the installation includes](#what-the-installation-includes) and the [vendor notice](deploy/assets/NOTICE.md). Pocket Labs retains the rights to its interface. This is an independent project.
 
-**Alpha for spare devices.** We tested the USB setup flow, official SSH enrollment, pairing, HTTPS login, a reversible settings change and removal on one modified Pocket running firmware 0.1.62. Stock devices, direct HTTPS across a full reboot and end-to-end Windows and macOS setup still need physical testing.
+**Early access.** Installation requires SSH. Use at your own risk. We tested the USB setup flow, official SSH enrollment, pairing, HTTPS login, a reversible settings change and removal on one modified Pocket running firmware 0.1.62. Stock devices, direct HTTPS across a full reboot and end-to-end Windows and macOS setup still need physical testing.
 
 ## How I use my Pocket
 
@@ -68,7 +68,7 @@ flowchart LR
 
 **Just exploring?** Download the offline tour, open it in a browser and try six simulated features. It requires no login, device or network connection.
 
-**Testing a spare Pocket?** Choose the ZIP matching your computer. Extract the entire ZIP. Start the executable from a terminal so SSH and password prompts remain visible.
+Choose the ZIP matching your computer. Extract the entire ZIP. Start the executable from a terminal so SSH and password prompts remain visible.
 
 | Computer | Setup command after extraction |
 | --- | --- |
@@ -82,6 +82,10 @@ flowchart LR
 The wizard runs on your computer. Connect the Pocket’s **To PC** port with a USB data cable and confirm the detected address. On Wi-Fi, enter the Pocket’s local IPv4 address. Setup supplies the standard login and port. Select **Install TiinyOS Web** if SSH already works. Keep the terminal open for prompts.
 
 ### First time using SSH on a Pocket?
+
+I’ve used SSH on my Pocket since before Tiiny’s SSH beta, when I had to find my own workaround. The wizard now guides you through Tiiny’s official CLI. Keep your private key secure and verify the Pocket’s host fingerprint.
+
+Setup writes the console to a private folder on encrypted storage and uses administrator privileges to install a model restore service and timer. Automatic startup and host integrations are optional.
 
 Choose **First time? Set up SSH**. Setup uses [Tiiny’s official CLI](https://dev.tiiny.ai/#/api-reference-ssh) to connect, sign in, enable SSH and check its status. Review the agreement and register only the public key in the terminal. If your default Ed25519 key pair is missing, setup offers key generation through OpenSSH. It stops if only one half of the pair exists. Verify the device fingerprint independently before accepting a new host.
 
@@ -108,7 +112,7 @@ tiiny ssh status
 
 Choose the build for **your computer**, with `amd64` for Intel or AMD and `arm64` for Apple silicon or ARM PCs. macOS builds are labeled `darwin`. These builds are unsigned. Native Windows and macOS runs are still unverified. If your platform blocks an unsigned executable, use the offline tour. Verify their origin and checksum independently. Each file includes the ARM64 Pocket console and TiinyOS browser interface. Install OpenSSH on the computer. First-time SSH enrollment uses an installed Tiiny CLI or downloads a temporary copy of v0.0.11 verified against its pinned checksum. Existing SSH setups skip that download.
 
-Use a spare, unlocked ARM64 Pocket on idle firmware 0.1.62 with Python 3.10+, a storage password or management API key, and a trusted non-root SSH login. Check the host fingerprint independently before connecting. Allow 1152 MiB free. Install can create a new private folder directly under /data. Existing directories must belong to the SSH user and have mode 0700. Use a dedicated directory with simple names and no spaces. The launcher creates a console subdirectory there. The read-only session can run alongside a native console on port 8431. No Tailscale or model reload service is required. Read [the testing checklist](TESTING.md) first.
+Use an unlocked ARM64 Pocket on idle firmware 0.1.62 with Python 3.10+, a storage password or management API key, and a trusted non-root SSH login. Check the host fingerprint independently before connecting. Allow 1152 MiB free. Install can create a new private folder directly under /data. Existing directories must belong to the SSH user and have mode 0700. Use a dedicated directory with simple names and no spaces. The launcher creates a console subdirectory there. The read-only session can run alongside a native console on port 8431. No Tailscale or model reload service is required. Read [the testing checklist](TESTING.md) first.
 
 ## Keep the console running on the Pocket
 
@@ -224,7 +228,7 @@ Save the printed SHA-256 bundle digest independently. Transfer only the bundle a
 
 ## Run on a test device
 
-Read [TESTING.md](TESTING.md) and [SECURITY.md](SECURITY.md) first. Use a spare ARM64 Pocket with idle firmware 0.1.62, storage already unlocked and independent owner access. The hardware installation path still needs stock-device qualification. An unverifiable version, pending updater work or an occupied preview port blocks installation. Manual management also refuses existing consoles, shared model control or unverified controller paths. Do not bypass checks. Keep firmware and power controls untouched.
+Read [TESTING.md](TESTING.md) and [SECURITY.md](SECURITY.md) first. Use an ARM64 Pocket with idle firmware 0.1.62, storage already unlocked and independent owner access. The hardware installation path still needs stock-device qualification. An unverifiable version, pending updater work or an occupied preview port blocks installation. Manual management also refuses existing consoles, shared model control or unverified controller paths. Do not bypass checks. Keep firmware and power controls untouched.
 
 Use an unprivileged owner terminal with a management API key or local pairing. If the owner has no supported way to pair or obtain a key or a private directory on /data, stop. Do not paste credentials into commands. On the Pocket set `work` to a new owner-writable path such as /data/tiinyos-web/console ending in /console beneath an existing private owner directory and `digest` to the digest recorded on the controller. Run from the directory containing preview.py and bundle.
 
@@ -254,4 +258,4 @@ To retire the preview, stop it and run `python3 -I preview.py uninstall "$work"`
 Original tiinyOSWeb code is licensed under [Apache 2.0](LICENSE).
 The [project notice](NOTICE) lists exclusions and third-party terms.
 Pocket Labs retains its rights in the proprietary TiinyOS interface.
-The bundled ZIP is separate from the code covered by Apache 2.0.
+The installer ZIPs include the TiinyOS interface. For contributors, the separate source tarball leaves out `deploy/assets/tiinyos-1.1.1.zip`, which contains the desktop interface files. GitHub’s automatic source downloads include that archive. See the [interface file notice](deploy/assets/NOTICE.md).
