@@ -253,6 +253,10 @@ Stop the foreground process and confirm all operations are settled. Use a new bu
 
 To retire the preview, stop it and run `python3 -I preview.py uninstall "$work"`. This renames the installation to a private retired directory, preserving credentials, versions and journals. Nothing runs at boot. The original bundle and any retired directories still contain sensitive material. Keep them protected and do not include them in support requests.
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for local tests, hardware checks and pull requests. [Report security issues privately](https://github.com/Nicfox77/tiinyOSWeb/security/advisories/new).
+
 ## License
 
 Original tiinyOSWeb code is licensed under [Apache 2.0](LICENSE).

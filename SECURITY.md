@@ -23,4 +23,4 @@ Site settings for an existing full deployment belong in private/site.json beside
 
 The source snapshot excludes owner history, releases, private state, extracted TiinyOS, model weights and signing keys. The bundled edition adds a pinned proprietary interface archive. See [the asset notice](deploy/assets/NOTICE.md). Keep personal builds, SSH details and device data private. Bundled htmx 2.0.4 uses the zero-clause BSD license. See web/static/js/HTMX-LICENSE.txt, web/static/js/noble-hashes/LICENSE and web/static/xterm/LICENSE and FIT-LICENSE for included notices. See LICENSE and NOTICE for the Apache 2.0 terms and exclusions. Review vendor and third-party terms separately before redistribution.
 
-Send security reports privately to the maintainer using an agreed private channel. Start with the affected version and impact. Do not post private diagnostics to Discord.
+Use [GitHub’s private vulnerability reporting form](https://github.com/Nicfox77/tiinyOSWeb/security/advisories/new) to contact the maintainer. Start with the affected version and impact. Do not post private diagnostics to Discord.
